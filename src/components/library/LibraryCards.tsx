@@ -106,7 +106,7 @@ export function LibraryCards({ sets, subjects, level, go, loading, children, onl
   if (!level.subject) {
     cards = (
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {top.map((s) => (
+        {top.filter((s) => countFor(family(subjects, s.id)) > 0).map((s) => (
           <Card key={s.id} img={subjectArt(subjects, s.id)} title={s.name} count={countFor(family(subjects, s.id))} onClick={() => go({ subject: s.id, domain: null })} />
         ))}
         <Card img={`${base}kid/subject-other.webp`} title={tr('All games')} count={sets.length} onClick={() => go({ subject: 'all', domain: null })} />
@@ -118,10 +118,10 @@ export function LibraryCards({ sets, subjects, level, go, loading, children, onl
     const ids = family(subjects, subject.id);
     cards = (
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {kids.map((k) => (
+        {kids.filter((k) => countFor([k.id]) > 0).map((k) => (
           <Card key={k.id} img={subjectArt(subjects, k.id)} title={k.name} count={countFor([k.id])} onClick={() => go({ subject: k.id, domain: null })} tone="bg-secondary/5" />
         ))}
-        {[...subject.domains].sort((a, b) => a.sort - b.sort).map((d) => (
+        {[...subject.domains].filter((d) => countFor(ids, d.id) > 0).sort((a, b) => a.sort - b.sort).map((d) => (
           <Card key={d.id} img={domainArt(d, img)} title={d.name} count={countFor(ids, d.id)} onClick={() => go({ domain: d.id })} />
         ))}
         <Card img={img} title={tr('All {name}', { name: subject.name })} count={countFor(ids)} onClick={() => go({ domain: 'all' })} />

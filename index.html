@@ -51,5 +51,20 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Safety net: if the app has not drawn anything after 8 seconds (old browser, blocked script, crash),
+      // show a readable message with a reload button instead of a blank white page.
+      setTimeout(function () {
+        var r = document.getElementById('root');
+        if (r && r.childElementCount === 0) {
+          r.innerHTML = '<div style="font-family:sans-serif;text-align:center;padding:48px 20px;direction:ltr">' +
+            '<h2>LingoBite Play could not start</h2>' +
+            '<p>Try reloading. If it still does not open, update your browser or open this page in Chrome.</p>' +
+            '<p dir="rtl">لم تبدأ اللعبة. جرّب إعادة التحميل، وإذا استمرت المشكلة حدّث المتصفح أو افتح الصفحة في Chrome.</p>' +
+            '<button onclick="location.reload()" style="font-size:18px;padding:10px 24px;border-radius:12px;border:0;background:#0560f0;color:#fff">Reload / إعادة تحميل</button></div>';
+        }
+      }, 8000);
+      window.addEventListener('error', function (e) { window.__lbErr = (e && e.message) || 'error'; });
+    </script>
   </body>
 </html>

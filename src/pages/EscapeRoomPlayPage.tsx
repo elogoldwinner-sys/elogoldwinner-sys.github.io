@@ -315,7 +315,7 @@ export function EscapeRoomPlayPage() {
           <p className="mt-1 text-sm text-muted-foreground">Clue {currentIndex + 1} of {hotspots.length} · {solvedCount} solved</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button onClick={handleShare} className="shrink-0 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-primary hover:border-secondary">
+          <button onClick={handleShare} className="shrink-0 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-primary shadow-sm hover:border-secondary">
             {shareStatus === 'shared' ? '✓ Shared' : shareStatus === 'copied' ? '✓ Copied' : '🔗 Share'}
           </button>
           <button
@@ -323,7 +323,7 @@ export function EscapeRoomPlayPage() {
             aria-pressed={sfxEnabled}
             aria-label={sfxEnabled ? 'Mute sounds' : 'Unmute sounds'}
             title={sfxEnabled ? 'Mute sounds' : 'Unmute sounds'}
-            className="shrink-0 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-primary hover:border-secondary"
+            className="shrink-0 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-primary shadow-sm hover:border-secondary"
           >
             {sfxEnabled ? '🔊 Sound' : '🔇 Muted'}
           </button>

@@ -4,7 +4,33 @@ import { ListenButton } from '../common/ListenButton';
 
 import { tr } from '../../i18n/tr';
 import { sameAnswer } from '../../lib/arabicText';
-const TIME_PER_QUESTION = 12;
+const TIME_PER_QUESTION = 25;
+
+/** Lenient check for young learners: ignores case, a leading a/an/the, trailing punctuation, accepts "a / b" alternatives and one slip of the keyboard on longer words. */
+function typedMatch(input: string, term: string): boolean {
+  const clean = (x: string) => x.trim().toLowerCase().replace(/^(a|an|the)\s+/, '').replace(/[.!?,;:]+$/, '').trim();
+  const typed = clean(input);
+  if (!typed) return false;
+  return term.split(/\s*[\/|]\s*/).some((alt) => {
+    if (sameAnswer(typed, alt) || sameAnswer(typed, clean(alt))) return true;
+    const t = clean(alt);
+    if (!/^[a-z' -]+$/.test(t) || t.length < 6 || Math.abs(t.length - typed.length) > 1) return false;
+    return editDistanceOne(typed, t);
+  });
+}
+
+function editDistanceOne(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (a.length === b.length) {
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i] && ++diff > 1) return false;
+    return diff === 1;
+  }
+  const [s, l] = a.length < b.length ? [a, b] : [b, a];
+  let i = 0;
+  while (i < s.length && s[i] === l[i]) i++;
+  return s.slice(i) === l.slice(i + 1);
+}
 
 export function TypingRaceGame({ items, onFinish }: GameProps) {
   const questions = useMemo(() => [...items].sort(() => Math.random() - 0.5).slice(0, Math.min(10, items.length)), [items]);
@@ -45,7 +71,7 @@ export function TypingRaceGame({ items, onFinish }: GameProps) {
 
   const submit = () => {
     if (feedback) return;
-    const isCorrect = sameAnswer(input, current.term);
+    const isCorrect = typedMatch(input, current.term);
     advance(isCorrect);
   };
 
@@ -77,8 +103,11 @@ export function TypingRaceGame({ items, onFinish }: GameProps) {
         }`}
         disabled={!!feedback}
       />
+      {feedback === 'correct' && (
+        <p className="mt-2 text-sm font-semibold text-success">✓ {tr('Correct')}</p>
+      )}
       {feedback === 'wrong' && (
-        <p className="mt-2 text-sm text-destructive">{tr('Correct answer:')} {current.term}</p>
+        <p className="mt-2 text-sm text-destructive">{tr('Correct answer:')} {current.term.split(/\s*[\/|]\s*/)[0]}</p>
       )}
 
       <button

@@ -27,6 +27,7 @@ import { EditEscapeRoomPage } from './pages/EditEscapeRoomPage';
 import { EscapeRoomPlayPage } from './pages/EscapeRoomPlayPage';
 import { ConsentGate } from './components/auth/ConsentGate';
 import { InstallDock } from './components/common/InstallDock';
+import { useLocation } from 'react-router-dom';
 import { HuntEntryPage, HuntRoomPage } from './pages/HuntRoomPage';
 import { CritterEntryPage, CritterRoomPage } from './pages/CritterRoomPage';
 
@@ -56,6 +57,14 @@ const pageFallback = <p className="p-10 text-center text-muted-foreground">{tr('
 import './i18n/config';
 
 import { tr } from './i18n/tr';
+/** The install pill floats over the bottom of the screen, so it must not sit on top of answer buttons while a game is being played. */
+function InstallDockGate() {
+  const { pathname } = useLocation();
+  const playing = /^\/(play\/[^/]+\/[^/]+|escape-room\/[^/]+|hunt\/[^/]+|critter\/[^/]+|monster-quest)/.test(pathname) && !pathname.startsWith('/escape-room/edit/');
+  if (playing) return null;
+  return <InstallDock />;
+}
+
 export default function App() {
   const { i18n } = useTranslation();
   const lang = i18n.language?.startsWith('ar') ? 'ar' : 'en';
@@ -136,7 +145,7 @@ export default function App() {
               </Routes>
             </main>
           </div>
-          <InstallDock />
+          <InstallDockGate />
         </BrowserRouter>
       </GuestProgressProvider>
       </AdminNotificationsProvider>
