@@ -7,14 +7,6 @@ const FORMAT_AR: Record<string, { term: string; clue: string }> = {
   grammar: { term: 'الإجابة الصحيحة (كلمة أو حرف أو صيغة قصيرة)', clue: 'جملة فيها ___ مكان الإجابة، أو سؤال قصير عن القاعدة' },
   reading: { term: 'إجابة قصيرة عن سؤال الفهم', clue: 'سؤال فهم قصير' },
   spelling: { term: 'الكلمة مكتوبة بإملاء صحيح (كلمة واحدة)', clue: 'تلميح قصير يدل على الكلمة دون ذكرها (معناها أو جملة فيها ___)' },
-
-/** Arabic versions of the content prompts. JSON keys stay in English (the app reads them); every instruction and value is Arabic. */
-
-const FORMAT_AR: Record<string, { term: string; clue: string }> = {
-  vocabulary: { term: 'الكلمة (كلمة واحدة أو عبارة قصيرة من 1 إلى 3 كلمات)', clue: 'تعريف بسيط للكلمة، أو جملة قصيرة فيها ___ مكان الكلمة' },
-  grammar: { term: 'الإجابة الصحيحة (كلمة أو حرف أو صيغة قصيرة)', clue: 'جملة فيها ___ مكان الإجابة، أو سؤال قصير عن القاعدة' },
-  reading: { term: 'إجابة قصيرة عن سؤال الفهم', clue: 'سؤال فهم قصير' },
-  spelling: { term: 'الكلمة مكتوبة بإملاء صحيح (كلمة واحدة)', clue: 'تلميح قصير يدل على الكلمة دون ذكرها (معناها أو جملة فيها ___)' },
 };
 
 function header(o: PromptOptions, typeLine: string): string[] {
