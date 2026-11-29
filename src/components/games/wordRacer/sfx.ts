@@ -2,6 +2,7 @@
 // so there are no audio files and no third-party or copyrighted audio.
 export type HornKind = 'car' | 'tuktuk' | 'bus' | 'truck';
 type Ac = BaseAudioContext;
+import { SKID_MP3_B64 } from './skidAudio';
 
 function noiseBuf(ac: Ac, secs: number) {
   const b = ac.createBuffer(1, Math.max(1, Math.floor(ac.sampleRate * secs)), ac.sampleRate);
@@ -77,6 +78,8 @@ export function finish(ac: Ac, out: AudioNode, t = 0) {
 // Live controller used by the game.
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let skidBuf: AudioBuffer | null = null;
+let skidG: GainNode | null = null;
 let eng: { o1: OscillatorNode; o2: OscillatorNode; lp: BiquadFilterNode; g: GainNode } | null = null;
 let muted = false;
 try { muted = localStorage.getItem('wr-mute') === '1'; } catch { /* ignore */ }
@@ -92,6 +95,14 @@ export const sfx = {
         ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.8; master.connect(ctx.destination);
       }
       if (ctx.state === 'suspended') void ctx.resume();
+      if (!skidBuf && ctx) {
+        // real tyre-skid recording; until it has decoded (or if it fails) the synthesised squeal is used
+        try {
+          const bin = atob(SKID_MP3_B64), bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          void ctx.decodeAudioData(bytes.buffer).then((b) => { skidBuf = b; }).catch(() => { /* keep the synthesised squeal */ });
+        } catch { /* ignore */ }
+      }
     } catch { /* audio is optional */ }
   },
   setMuted(m: boolean) {
@@ -100,6 +111,12 @@ export const sfx = {
   },
   play(name: 'turbo' | 'crash' | 'whoosh' | 'start' | 'finish' | 'squeal') {
     if (!ctx || !master || muted) return;
+    if (name === 'squeal' && skidBuf) {
+      // one skid at a time: a new lane change cuts the previous one short instead of piling up
+      if (skidG) { try { skidG.gain.cancelScheduledValues(ctx.currentTime); skidG.gain.setTargetAtTime(0, ctx.currentTime, 0.015); } catch { /* ignore */ } }
+      const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = skidBuf; g.gain.value = 0.75; skidG = g;
+      src.connect(g); g.connect(master); src.start(ctx.currentTime + 0.01); return;
+    }
     const f = { turbo, crash, whoosh, start, finish, squeal }[name]; f(ctx, master, ctx.currentTime + 0.01);
   },
   // any car id works: tuk-tuk, bus and truck have their own horn, every other car uses the car horn
