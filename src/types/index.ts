@@ -74,6 +74,7 @@ export interface ContentSet {
 
 export type GameKey =
   | 'block-quest'
+  | 'word-racer'
   | 'memory-match'
   | 'typing-race'
   | 'word-builder'

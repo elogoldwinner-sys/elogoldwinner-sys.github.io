@@ -14,6 +14,7 @@ import { PictureMatchGame } from './PictureMatchGame';
 import { HangmanGame } from './HangmanGame';
 import { CritterClashGame } from './critterClash/CritterClashGame';
 import { BlockQuestGame } from './blockQuest/BlockQuestGame';
+import { WordRacerGame } from './wordRacer/WordRacerGame';
 import { TreasureHuntGame } from './treasureHunt/TreasureHuntGame';
 import { useAvatarState } from '../../features/avatar/avatarStore';
 import { AvatarImage } from '../../features/avatar/AvatarImage';
@@ -31,6 +32,7 @@ export interface GameProps {
 const GAME_COMPONENTS: Record<GameKey, React.ComponentType<GameProps>> = {
   'block-quest': BlockQuestGame,
   'treasure-hunt': TreasureHuntGame,
+  'word-racer': WordRacerGame,
   'memory-match': MemoryMatchGame,
   'typing-race': TypingRaceGame,
   'word-builder': WordBuilderGame,

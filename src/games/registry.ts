@@ -41,6 +41,15 @@ export const GAME_DEFINITIONS: GameDefinition[] = [
     isCompatible: (items) => items.length >= 4 && new Set(items.map((i) => i.term.trim().toLowerCase())).size >= 3,
   },
   {
+    key: 'word-racer',
+    name: 'Word Racer',
+    description: 'Race your car down the track and steer into the lane with the right answer. Right = turbo, wrong = crash.',
+    icon: '🏎️',
+    minItems: 4,
+    requiresImages: false,
+    isCompatible: (items) => items.length >= 4 && new Set(items.map((i) => i.term.trim().toLowerCase())).size >= 3,
+  },
+  {
     key: 'memory-match',
     name: 'Memory Match',
     description: 'Flip cards to match each term with its clue.',
