@@ -1,33 +1,4 @@
 import type { Picks, Subject } from '../subjects/types';
-
-/**
- * The AI prompt for Monster Quest questions. The teacher picks subject / domain / skills and the kinds of question,
- * pastes (or attaches) the material, copies this prompt into any AI chat and pastes the reply back.
- * The reply is a JSON list in the same shape the Question Bank import already reads.
- */
-export interface QuestionPromptOptions {
-  subject: string;
-  domains: string[];
-  skills: { name: string; hint?: string | null }[];
-  types: string[];
-  count: number;
-  difficulty: number;
-  grade: number | null;
-  topic: string;
-  material: string;
-  hasAttachment: boolean;
-  /** 'ar' writes the whole prompt in Arabic and asks for Arabic questions */
-  language?: 'en' | 'ar';
-}
-
-const TYPE_RULES: Record<string, string> = {
-  mcq: 'mcq: prompt = the question; options = 3-4 choices joined by | ; answer = EXACTLY one of the options. Only one option may be correct; the others must be plausible but clearly wrong.',
-  true_false: 'true_false: prompt = a statement; options = ""; answer = True or False.',
-  fill_blank: 'fill_blank: prompt = one sentence with ___ for the missing word(s), optionally the base word in brackets; options = ""; answer = the missing word(s) (alternative correct answers separated by |).',
-  type_answer: 'type_answer: prompt = a short question with ONE short typed answer; options = ""; answer = the answer (accepted alternatives separated by |).',
-  spelling: 'spelling: prompt = "Listen and spell the word."; tts_text = the word (it is read aloud); options = ""; answer = the correctly spelled word.',
-  sentence_order: 'sentence_order: prompt = "Put the words in order."; options = ""; answer = the correct sentence (the app shuffles the words).',
-  word_match: 'word_match: prompt = "Match each word with its meaning."; options = ""; answer = 3-5 pairs written a=b|c=d (every right-hand side different).',
 import { cefrFor } from '../../lib/contentPrompt';
 
 /**
