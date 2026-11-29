@@ -315,14 +315,14 @@ function Race({ fs, onExit, questions, theme, car, imgs, onFinish }: { fs: FsApi
 
   return (
     <div className="card-surface p-3">
-      <div className="mb-2 flex items-center justify-between text-sm font-semibold text-primary">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 whitespace-nowrap text-sm font-semibold text-primary">
         <span>{tr('Question {i} / {n}', { i: Math.min(hud.i + 1, questions.length), n: questions.length })}</span>
         <span>⭐ {hud.score}</span>
         <span style={{ display: 'flex', gap: 8 }}>
           <button type="button" onClick={() => { sfx.unlock(); sfx.horn(car); }} aria-label="Horn" style={{ border: 0, background: 'transparent', fontSize: 20, lineHeight: 1 }}>📣</button>
           <button type="button" onClick={() => { sfx.unlock(); sfx.setMuted(!muted); setMuted(!muted); }} aria-label={muted ? 'Sound off' : 'Sound on'} style={{ border: 0, background: 'transparent', fontSize: 20, lineHeight: 1 }}>{muted ? '🔇' : '🔊'}</button>
         </span>
-        <button type="button" onClick={() => { if (window.confirm(tr('Exit the game?'))) onExit(); }} aria-label={tr('Exit game')} style={{ borderRadius: 8, fontSize: 14, fontWeight: 800, lineHeight: 1, padding: '8px 12px', background: 'rgba(255,255,255,0.85)', color: '#7a1f1f', border: '2px solid #7a1f1f' }}>{tr('Exit game')}</button>
+        <button type="button" onClick={() => { if (window.confirm(tr('Exit the game?'))) onExit(); }} aria-label={tr('Exit game')} style={{ borderRadius: 8, fontSize: 14, fontWeight: 800, lineHeight: 1, padding: '8px 12px', whiteSpace: 'nowrap', background: 'rgba(255,255,255,0.85)', color: '#7a1f1f', border: '2px solid #7a1f1f' }}>{tr('Exit game')}</button>
         {!fs.isFs && <button type="button" onClick={fs.enter} aria-label={tr('Full screen')} style={{ border: 0, background: 'transparent', fontSize: 18, lineHeight: 1 }}>⛶</button>}
       </div>
       <canvas ref={ref} className="mx-auto block w-full max-w-md touch-none select-none rounded-xl" style={fs.isFs ? { aspectRatio: '3 / 4', width: 'min(100%, calc((100dvh - 120px) * 0.75))', maxWidth: 'none' } : { aspectRatio: '3 / 4' }} />
