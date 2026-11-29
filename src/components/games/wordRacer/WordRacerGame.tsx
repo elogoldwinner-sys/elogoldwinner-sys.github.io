@@ -236,8 +236,8 @@ function Race({ fs, questions, theme, car, imgs, onFinish }: { fs: FsApi; questi
           const x = W / 2 + (l - 1) * lw2; const bw = lw2 * 0.97, bh = Math.min(lw2 * 0.6, lwb * 0.62), by = beamY + lw * 0.03;
           ctx.globalAlpha = Math.min(1, (1 - s.gate) * 12 + (s.hit ? 1 : 0)) * (s.hit && picked !== l ? 0.6 : 1);
           if (bd && bd.naturalWidth) ctx.drawImage(bd, x - bw / 2, by, bw, bh);
-          const opt = q.opts[l]; let fs = Math.max(14, Math.min(44, bh * 0.42)); let lines = wrap(opt.label, bw * 0.78, fs);
-          while (fs > 11 && lines.some((ln) => ctx.measureText(ln).width > bw * 0.8)) { fs -= 2; lines = wrap(opt.label, bw * 0.78, fs); }
+          const opt = q.opts[l]; let fs = Math.max(14, Math.min(44, bh * 0.42)); ctx.font = `800 ${fs}px system-ui, sans-serif`; let lines = wrap(opt.label, bw * 0.78, fs);
+          while (fs > 11 && (lines.some((ln) => ctx.measureText(ln).width > bw * 0.8) || lines.length * fs * 1.1 > bh * 0.86)) { fs -= 2; ctx.font = `800 ${fs}px system-ui, sans-serif`; lines = wrap(opt.label, bw * 0.78, fs); }
           ctx.font = `800 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           const lh = fs * 1.1; const col = picked === l ? (opt.ok ? '#b6ffb0' : '#ffb0b0') : '#ffffff';
           lines.slice(0, 3).forEach((ln, k2) => { ctx.fillStyle = col; ctx.fillText(ln, x, by + bh * 0.52 + (k2 - (Math.min(lines.length, 3) - 1) / 2) * lh); });
