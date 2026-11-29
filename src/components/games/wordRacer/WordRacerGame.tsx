@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameProps } from '../GameShell';
 import type { ContentItem } from '../../../types';
 import { tr } from '../../../i18n/tr';
+import { sfx } from './sfx';
 
 const BASE = `${import.meta.env.BASE_URL}word-racer/`;
 const THEMES = [
@@ -147,7 +148,7 @@ export function WordRacerGame({ items, onFinish }: GameProps) {
             </button>
           ))}
         </div>
-        <button disabled={!ready} onClick={() => setPhase('play')} className="mt-6 w-full rounded-lg bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-40">
+        <button disabled={!ready} onClick={() => { sfx.unlock(); setPhase('play'); }} className="mt-6 w-full rounded-lg bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-40">
           {ready ? tr('Start race') : tr('Loading game...')}
         </button>
       </div>
@@ -161,12 +162,14 @@ function Race({ fs, questions, theme, car, imgs, onFinish }: { fs: FsApi; questi
   const ref = useRef<HTMLCanvasElement>(null);
   const [hud, setHud] = useState({ i: 0, score: 0, msg: '' as string, ok: true });
   const g = useRef({ lane: 1, tx: 1, gate: 1, speed: 0.3, dist: 0, i: 0, score: 0, hit: false, shake: 0, boost: 0, crash: 0, past: 0, msgT: 0, done: false, finishT: 0 });
+  const [muted, setMuted] = useState(sfx.muted);
   const finishRef = useRef(onFinish); finishRef.current = onFinish;
 
   useEffect(() => {
     const cv = ref.current!; const ctx = cv.getContext('2d')!;
     const W = 720, H = 960; cv.width = W; cv.height = H;
     let flat: string | null = null;
+    sfx.unlock(); sfx.play('start'); setTimeout(() => sfx.play('whoosh'), 1500);
     const s = g.current; let raf = 0; let last = performance.now();
     const HY = H * 0.36; // top of the ground band
     void 0;
@@ -189,16 +192,17 @@ function Race({ fs, questions, theme, car, imgs, onFinish }: { fs: FsApi; questi
         s.gate -= s.speed * dt * 0.42; s.dist += s.speed * dt;
         if (s.gate <= 0.05 && !s.hit) {
           s.hit = true; const lane = Math.round(s.tx); const ok = q.opts[lane].ok;
-          if (ok) { s.score++; s.speed = 1.1; s.boost = 1; setHud((h) => ({ ...h, score: s.score, msg: tr('TURBO!'), ok: true })); }
-          else { s.speed = 0.1; s.shake = 1; s.crash = 1; setHud((h) => ({ ...h, msg: `${tr('Correct answer:')} ${q.opts.find((o) => o.ok)!.label}`, ok: false })); }
+          if (ok) { sfx.play('turbo'); sfx.horn(car); s.score++; s.speed = 1.1; s.boost = 1; setHud((h) => ({ ...h, score: s.score, msg: tr('TURBO!'), ok: true })); }
+          else { sfx.play('crash'); s.speed = 0.1; s.shake = 1; s.crash = 1; setHud((h) => ({ ...h, msg: `${tr('Correct answer:')} ${q.opts.find((o) => o.ok)!.label}`, ok: false })); }
           s.msgT = 1.2;
           setTimeout(() => {
             s.i++;
-            if (s.i >= questions.length) { s.done = true; s.finishT = 1; setTimeout(() => finishRef.current(Math.round((s.score / questions.length) * 100)), 1100); }
-            else { s.gate = 1; s.hit = false; s.past = 0; setHud((h) => ({ ...h, i: s.i })); }
+            if (s.i >= questions.length) { s.done = true; s.finishT = 1; sfx.play('finish'); sfx.engineOff(); setTimeout(() => finishRef.current(Math.round((s.score / questions.length) * 100)), 1100); }
+            else { sfx.play('whoosh'); s.gate = 1; s.hit = false; s.past = 0; setHud((h) => ({ ...h, i: s.i })); }
           }, 900);
         }
       }
+      if (!s.done) sfx.engine(s.speed);
       s.shake = Math.max(0, s.shake - dt * 3); s.boost = Math.max(0, s.boost - dt * 1.4); s.crash = Math.max(0, s.crash - dt * 1.2); s.msgT = Math.max(0, s.msgT - dt);
       ctx.save();
       if (s.shake > 0) ctx.translate((Math.random() - 0.5) * 18 * s.shake, (Math.random() - 0.5) * 18 * s.shake);
@@ -291,7 +295,7 @@ function Race({ fs, questions, theme, car, imgs, onFinish }: { fs: FsApi; questi
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', key); cv.removeEventListener('pointerdown', down); };
+    return () => { sfx.engineOff(); cancelAnimationFrame(raf); window.removeEventListener('keydown', key); cv.removeEventListener('pointerdown', down); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const hudRef = useRef(hud); hudRef.current = hud;
@@ -301,6 +305,10 @@ function Race({ fs, questions, theme, car, imgs, onFinish }: { fs: FsApi; questi
       <div className="mb-2 flex items-center justify-between text-sm font-semibold text-primary">
         <span>{tr('Question {i} / {n}', { i: Math.min(hud.i + 1, questions.length), n: questions.length })}</span>
         <span>⭐ {hud.score}</span>
+        <span style={{ display: 'flex', gap: 8 }}>
+          <button type="button" onClick={() => { sfx.unlock(); sfx.horn(car); }} aria-label="Horn" style={{ border: 0, background: 'transparent', fontSize: 20, lineHeight: 1 }}>📣</button>
+          <button type="button" onClick={() => { sfx.unlock(); sfx.setMuted(!muted); setMuted(!muted); }} aria-label={muted ? 'Sound off' : 'Sound on'} style={{ border: 0, background: 'transparent', fontSize: 20, lineHeight: 1 }}>{muted ? '🔇' : '🔊'}</button>
+        </span>
         {!fs.isFs && <button type="button" onClick={fs.enter} aria-label={tr('Full screen')} style={{ border: 0, background: 'transparent', fontSize: 18, lineHeight: 1 }}>⛶</button>}
       </div>
       <canvas ref={ref} className="mx-auto block w-full max-w-md touch-none select-none rounded-xl" style={fs.isFs ? { aspectRatio: '3 / 4', width: 'min(100%, calc((100dvh - 120px) * 0.75))', maxWidth: 'none' } : { aspectRatio: '3 / 4' }} />
