@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameProps } from '../GameShell';
 import type { ContentItem } from '../../../types';
 import { tr } from '../../../i18n/tr';
+import { useNavigate } from 'react-router-dom';
 import { sfx } from './sfx';
 
 const BASE = `${import.meta.env.BASE_URL}word-racer/`;
@@ -113,6 +114,8 @@ function loadImg(name: string): Promise<HTMLImageElement> {
 
 export function WordRacerGame({ items, onFinish }: GameProps) {
   const fs = useFullscreen();
+  const navigate = useNavigate();
+  const exitGame = () => { if (fs.isFs) fs.exit(); if (window.history.length > 1) navigate(-1); else navigate('/library'); };
   const [phase, setPhase] = useState<'menu' | 'play'>('menu');
   const [theme, setTheme] = useState<ThemeId>('forest');
   const [car, setCar] = useState<CarId>('blue');
@@ -151,14 +154,15 @@ export function WordRacerGame({ items, onFinish }: GameProps) {
         <button disabled={!ready} onClick={() => { sfx.unlock(); setPhase('play'); }} className="mt-6 w-full rounded-lg bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-40">
           {ready ? tr('Start race') : tr('Loading game...')}
         </button>
+        <button type="button" onClick={exitGame} className="mt-2 w-full rounded-lg border border-border py-2 text-sm font-semibold text-primary">{tr('Exit game')}</button>
       </div>
       </FsShell>
     );
   }
-  return <FsShell fs={fs}><Race fs={fs} questions={questions} theme={theme} car={car} imgs={imgs.current} onFinish={onFinish} /></FsShell>;
+  return <FsShell fs={fs}><Race fs={fs} onExit={exitGame} questions={questions} theme={theme} car={car} imgs={imgs.current} onFinish={onFinish} /></FsShell>;
 }
 
-function Race({ fs, questions, theme, car, imgs, onFinish }: { fs: FsApi; questions: Q[]; theme: ThemeId; car: CarId; imgs: Record<string, HTMLImageElement>; onFinish: GameProps['onFinish'] }) {
+function Race({ fs, onExit, questions, theme, car, imgs, onFinish }: { fs: FsApi; onExit: () => void; questions: Q[]; theme: ThemeId; car: CarId; imgs: Record<string, HTMLImageElement>; onFinish: GameProps['onFinish'] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [hud, setHud] = useState({ i: 0, score: 0, msg: '' as string, ok: true });
   const g = useRef({ lane: 1, tx: 1, gate: 1, speed: 0.3, dist: 0, i: 0, score: 0, hit: false, shake: 0, boost: 0, crash: 0, past: 0, msgT: 0, done: false, finishT: 0 });
@@ -174,12 +178,22 @@ function Race({ fs, questions, theme, car, imgs, onFinish }: { fs: FsApi; questi
     const HY = H * 0.36; // top of the ground band
     void 0;
     const HR = ROADS[theme]?.hz ?? HY; const road = (z: number) => { const t = 1 - Math.pow(1 - z, 2.0); const y = HR + (H * 0.98 - HR) * t; const half = W * ((ROADS[theme] ? 0.004 : 0.1) + (ROADS[theme] ? 0.556 : 0.46) * t); return { y, t, half }; };
-    const setLane = (d: number) => { if (!s.hit) s.tx = Math.max(0, Math.min(2, s.tx + d)); };
+    const setLane = (d: number) => { if (!s.hit) { const n = Math.max(0, Math.min(2, s.tx + d)); if (n !== s.tx) sfx.play('squeal'); s.tx = n; } };
     const key = (e: KeyboardEvent) => { if (e.key === 'ArrowLeft') setLane(-1); if (e.key === 'ArrowRight') setLane(1); };
-    const down = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width; s.tx = x < 1 / 3 ? 0 : x < 2 / 3 ? 1 : 2; };
+    const down = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width; const n = x < 1 / 3 ? 0 : x < 2 / 3 ? 1 : 2; if (n !== s.tx && !s.hit) sfx.play('squeal'); s.tx = n; };
     window.addEventListener('keydown', key); cv.addEventListener('pointerdown', down);
 
     const wrap = (txt: string, maxW: number, size: number) => { ctx.font = `800 ${size}px system-ui, sans-serif`; const w = txt.split(' '); const lines: string[] = []; let cur = ''; for (const x of w) { const t = cur ? cur + ' ' + x : x; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = x; } else cur = t; } lines.push(cur); return lines; };
+    // Answer signs zoom smoothly with the gantry. Board and text share one scale, so text never resizes on its own.
+    const SIGN_W = W * 0.53 * 0.64 * 0.97, SIGN_ASPECT = 0.62;
+    const fontCache = new Map<unknown, number>();
+    const signFont = (qq: Q) => {
+      const hit = fontCache.get(qq); if (hit) return hit;
+      const bw = SIGN_W, bh = SIGN_W * SIGN_ASPECT;
+      const fits = (z: number) => qq.opts.every((o) => { const ls = wrap(o.label, bw * 0.78, z); ctx.font = `800 ${z}px system-ui, sans-serif`; return ls.length <= 2 && ls.every((ln) => ctx.measureText(ln).width <= bw * 0.8) && ls.length * z * 1.1 <= bh * 0.86; });
+      let fs = Math.min(44, bh * 0.42); while (fs > 11 && !fits(fs)) fs -= 1;
+      fontCache.set(qq, fs); return fs;
+    };
     const outlined = (t: string, x: number, y: number, fill = '#fff', stroke = '#3b2410', lw = 6) => { ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y); };
 
     const frame = (now: number) => {
@@ -257,7 +271,7 @@ function Race({ fs, questions, theme, car, imgs, onFinish }: { fs: FsApi; questi
         const foot0 = HR + 24;
         const footY = foot0 + (H * 0.93 + 10 - foot0) * zp;
         gzp = zp;
-        const beamY = footY - ph, span = W * (0.43 + 0.1 * Math.min(1, zp)) * (zp > 1 ? 1 + (zp - 1) * 0.9 : 1), lw2 = span * 0.64, lwb = lw * 1.25, top = beamY - 46 * k; gtop = top;
+        const beamY = footY - ph, span = W * (0.43 + 0.1 * Math.min(1, zp)) * (zp > 1 ? 1 + (zp - 1) * 0.9 : 1), lw2 = span * 0.64, top = beamY - 46 * k; gtop = top;
         const bd = imgs['board'], picked = s.hit ? Math.round(s.tx) : -1;
         ctx.save(); ctx.globalAlpha = Math.min(1, (1 - s.gate) * 12 + (s.hit ? 1 : 0));
         {
@@ -269,11 +283,10 @@ function Race({ fs, questions, theme, car, imgs, onFinish }: { fs: FsApi; questi
           ctx.strokeStyle = '#59636e'; ctx.lineWidth = 5 * k; for (const hx of [-lw2, 0, lw2]) { ctx.beginPath(); ctx.moveTo(W / 2 + hx, top); ctx.lineTo(W / 2 + hx, ty - 7 * k); ctx.stroke(); }
         }
         for (let l = 0; l < 3; l++) {
-          const x = W / 2 + (l - 1) * lw2; const bw = lw2 * 0.97, bh = Math.min(lw2 * 0.6, lwb * 0.62), by = beamY + lw * 0.03;
+          const x = W / 2 + (l - 1) * lw2; const bw = SIGN_W * (0.55 + 0.45 * k), bh = bw * SIGN_ASPECT, by = beamY + lw * 0.03;
           ctx.globalAlpha = Math.min(1, (1 - s.gate) * 12 + (s.hit ? 1 : 0)) * (s.hit && picked !== l ? 0.6 : 1);
           if (bd && bd.naturalWidth) ctx.drawImage(bd, x - bw / 2, by, bw, bh);
-          const opt = q.opts[l]; let fs = Math.max(14, Math.min(44, bh * 0.42)); ctx.font = `800 ${fs}px system-ui, sans-serif`; let lines = wrap(opt.label, bw * 0.78, fs);
-          while (fs > 11 && (lines.some((ln) => ctx.measureText(ln).width > bw * 0.8) || lines.length * fs * 1.1 > bh * 0.86)) { fs -= 2; ctx.font = `800 ${fs}px system-ui, sans-serif`; lines = wrap(opt.label, bw * 0.78, fs); }
+          const opt = q.opts[l]; const fs = signFont(q) * (bw / SIGN_W); const lines = wrap(opt.label, bw * 0.78, fs);
           ctx.font = `800 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           const lh = fs * 1.1; const col = picked === l ? (opt.ok ? '#b6ffb0' : '#ffb0b0') : '#ffffff';
           lines.slice(0, 3).forEach((ln, k2) => { ctx.fillStyle = col; ctx.fillText(ln, x, by + bh * 0.52 + (k2 - (Math.min(lines.length, 3) - 1) / 2) * lh); });
@@ -309,6 +322,7 @@ function Race({ fs, questions, theme, car, imgs, onFinish }: { fs: FsApi; questi
           <button type="button" onClick={() => { sfx.unlock(); sfx.horn(car); }} aria-label="Horn" style={{ border: 0, background: 'transparent', fontSize: 20, lineHeight: 1 }}>📣</button>
           <button type="button" onClick={() => { sfx.unlock(); sfx.setMuted(!muted); setMuted(!muted); }} aria-label={muted ? 'Sound off' : 'Sound on'} style={{ border: 0, background: 'transparent', fontSize: 20, lineHeight: 1 }}>{muted ? '🔇' : '🔊'}</button>
         </span>
+        <button type="button" onClick={() => { if (window.confirm(tr('Exit the game?'))) onExit(); }} aria-label={tr('Exit game')} style={{ borderRadius: 8, fontSize: 14, fontWeight: 800, lineHeight: 1, padding: '8px 12px', background: 'rgba(255,255,255,0.85)', color: '#7a1f1f', border: '2px solid #7a1f1f' }}>{tr('Exit game')}</button>
         {!fs.isFs && <button type="button" onClick={fs.enter} aria-label={tr('Full screen')} style={{ border: 0, background: 'transparent', fontSize: 18, lineHeight: 1 }}>⛶</button>}
       </div>
       <canvas ref={ref} className="mx-auto block w-full max-w-md touch-none select-none rounded-xl" style={fs.isFs ? { aspectRatio: '3 / 4', width: 'min(100%, calc((100dvh - 120px) * 0.75))', maxWidth: 'none' } : { aspectRatio: '3 / 4' }} />

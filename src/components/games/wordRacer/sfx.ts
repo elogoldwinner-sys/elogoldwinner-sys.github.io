@@ -49,6 +49,21 @@ export function crash(ac: Ac, out: AudioNode, t = 0) {
   tone(ac, out, 'sine', 120, t, 0.5, 0.7, 40);
   tone(ac, out, 'square', 200, t + 0.05, 0.3, 0.12, 60);
 }
+// tyre skid on a lane change: rubbery squeal band with a judder, plus a soft low scrub
+export function squeal(ac: Ac, out: AudioNode, t = 0) {
+  const dur = 0.75;
+  const s = ac.createBufferSource(); s.buffer = noiseBuf(ac, dur + 0.1);
+  const f1 = ac.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 6;
+  f1.frequency.setValueAtTime(2200, t); f1.frequency.linearRampToValueAtTime(1450, t + dur);
+  const f2 = ac.createBiquadFilter(); f2.type = 'highpass'; f2.frequency.value = 900;
+  const e = ac.createGain(); env(e, t, 0.06, 1.1, 0.38, 0.3);
+  const fl = ac.createGain(); fl.gain.value = 0.72;
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 34; lg.gain.value = 0.28; lfo.connect(lg); lg.connect(fl.gain);
+  s.connect(f1); f1.connect(f2); f2.connect(e); e.connect(fl); fl.connect(out);
+  s.start(t); s.stop(t + dur + 0.1); lfo.start(t); lfo.stop(t + dur + 0.1);
+  tone(ac, out, 'sawtooth', 1250, t + 0.03, 0.6, 0.012, 920);
+  noise(ac, out, t, 0.7, 0.35, 600, 300, 'lowpass', 0.7);
+}
 export function whoosh(ac: Ac, out: AudioNode, t = 0) { noise(ac, out, t, 0.7, 0.22, 500, 2500, 'bandpass', 2); }
 export function start(ac: Ac, out: AudioNode, t = 0) {
   [0, 0.45, 0.9].forEach((d) => tone(ac, out, 'square', 523, t + d, 0.18, 0.16));
@@ -83,9 +98,9 @@ export const sfx = {
     muted = m; try { localStorage.setItem('wr-mute', m ? '1' : '0'); } catch { /* ignore */ }
     if (master && ctx) master.gain.setTargetAtTime(m ? 0 : 0.8, ctx.currentTime, 0.02);
   },
-  play(name: 'turbo' | 'crash' | 'whoosh' | 'start' | 'finish') {
+  play(name: 'turbo' | 'crash' | 'whoosh' | 'start' | 'finish' | 'squeal') {
     if (!ctx || !master || muted) return;
-    const f = { turbo, crash, whoosh, start, finish }[name]; f(ctx, master, ctx.currentTime + 0.01);
+    const f = { turbo, crash, whoosh, start, finish, squeal }[name]; f(ctx, master, ctx.currentTime + 0.01);
   },
   // any car id works: tuk-tuk, bus and truck have their own horn, every other car uses the car horn
   horn(carId: string) { if (!ctx || !master || muted) return; const kind: HornKind = carId === 'tuktuk' || carId === 'bus' || carId === 'truck' ? carId : 'car'; horn(ctx, master, kind, ctx.currentTime + 0.01); },
