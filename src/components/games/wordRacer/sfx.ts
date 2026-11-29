@@ -87,7 +87,8 @@ export const sfx = {
     if (!ctx || !master || muted) return;
     const f = { turbo, crash, whoosh, start, finish }[name]; f(ctx, master, ctx.currentTime + 0.01);
   },
-  horn(kind: HornKind) { if (ctx && master && !muted) horn(ctx, master, kind, ctx.currentTime + 0.01); },
+  // any car id works: tuk-tuk, bus and truck have their own horn, every other car uses the car horn
+  horn(carId: string) { if (!ctx || !master || muted) return; const kind: HornKind = carId === 'tuktuk' || carId === 'bus' || carId === 'truck' ? carId : 'car'; horn(ctx, master, kind, ctx.currentTime + 0.01); },
   // engine hum that rises with speed; call every frame
   engine(speed: number) {
     if (!ctx || !master) return;
