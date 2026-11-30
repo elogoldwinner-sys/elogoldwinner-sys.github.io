@@ -78,6 +78,7 @@ function distractors(item: ContentItem, all: ContentItem[], n: number, shuffle: 
 
 /** One question per chest, taken from the teacher's content set. The clue is the question, the term is the answer. */
 export function buildQuestions(items: ContentItem[], _skill: SkillTemplate | undefined, difficulty: Difficulty, wanted?: number, seed?: number): HuntQuestion[] {
+  const skill = _skill;
   // with a seed every player in a multiplayer room gets the same questions in the same order
   let shuffle: Shuffler = shuffleRandom;
   if (seed !== undefined) {
@@ -96,7 +97,7 @@ export function buildQuestions(items: ContentItem[], _skill: SkillTemplate | und
   const picked = shuffle(items).slice(0, count);
   return picked.map((item, i) => {
     let tier: Tier = def.tiers[i % def.tiers.length];
-    if (tier === 'gold' && !canType(item.term)) tier = 'silver';
+    if (tier === 'gold' && (!canType(item.term) || skill === 'reading')) tier = 'silver'; // reading sets: multiple choice only
     const need = tier === 'bronze' ? 2 : 3;
     const own = (item.wrong ?? []).filter((w) => w && norm(w) !== norm(item.term));
     const wrong = tier === 'gold' ? [] : own.length >= need ? own.slice(0, need) : distractors(item, items, need, shuffle);

@@ -82,7 +82,7 @@ function buildOptions(gateId: string, item: ContentItem, all: ContentItem[]): Po
 
 /**
  * Turns a content set into one run: up to MAX_GATES gates, one item per gate.
- * The last gate is always a typing "boss" when there are at least 4 gates.
+ * The last gate is a typing "boss" when there are at least 4 gates (never for reading sets).
  * Gate type depends on the skill so the game suits each kind of content:
  *  - spelling   : letter bridges + listen gates
  *  - vocabulary : portals, with the odd listen gate and letter bridge
@@ -96,7 +96,8 @@ export function buildGates(items: ContentItem[], skill: SkillTemplate | undefine
     const id = `g${i}`;
     let kind: GateKind = 'portal';
 
-    if (i === picked.length - 1 && picked.length >= 4) {
+    // Reading sets are always multiple choice: typed answers to a passage question vary too much, so no typing boss
+    if (i === picked.length - 1 && picked.length >= 4 && skill !== 'reading') {
       kind = 'boss';
     } else if (skill === 'spelling') {
       if (canBridge(item.term) && i % 2 === 0) kind = 'bridge';

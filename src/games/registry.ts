@@ -111,7 +111,7 @@ export const GAME_DEFINITIONS: GameDefinition[] = [
 // whether the content would otherwise technically qualify.
 const SKILL_EXCLUSIONS: Record<SkillTemplate, GameKey[]> = {
   vocabulary: [],
-  reading: [],
+  reading: ['typing-race', 'hangman'],
   grammar: ['memory-match', 'word-builder', 'picture-match'],
   spelling: ['memory-match', 'picture-match'],
 };
