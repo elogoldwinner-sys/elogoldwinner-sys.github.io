@@ -82,11 +82,26 @@ export async function getContentSet(id: string): Promise<ContentSet | null> {
 }
 
 export async function listPublicContentSets(skill?: SkillTemplate): Promise<ContentSet[]> {
-  let query = supabase.from('content_sets').select('*').eq('visibility', 'public').order('play_count', { ascending: false }).limit(50);
-  if (skill) query = query.eq('skill', skill);
-  const { data, error } = await query;
-  if (error || !data) return [];
-  return data.map(rowToContentSet);
+  // Fetch every public set, not just the first 50. Pages of 1000 (the API's per-request
+  // cap), ordered by play_count then id so paging is stable when play counts tie.
+  const PAGE = 1000;
+  const MAX_PAGES = 10;
+  const rows: Record<string, unknown>[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    let query = supabase
+      .from('content_sets')
+      .select('*')
+      .eq('visibility', 'public')
+      .order('play_count', { ascending: false })
+      .order('id', { ascending: true })
+      .range(page * PAGE, page * PAGE + PAGE - 1);
+    if (skill) query = query.eq('skill', skill);
+    const { data, error } = await query;
+    if (error || !data) return page === 0 ? [] : rows.map((r) => rowToContentSet(r as never));
+    rows.push(...(data as Record<string, unknown>[]));
+    if (data.length < PAGE) break;
+  }
+  return rows.map((r) => rowToContentSet(r as never));
 }
 
 export async function listMyContentSets(teacherId: string): Promise<ContentSet[]> {
