@@ -54,7 +54,7 @@ function Card({ img, title, count, onClick, tone }: { img: string; title: string
     >
       <img src={img} alt="" loading="lazy" draggable={false} className="h-28 w-auto max-w-full object-contain transition group-hover:scale-105" />
       <span dir="auto" className="mt-2 font-display text-lg font-bold leading-tight text-primary">{title}</span>
-      <span className="mt-1 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">{tr('{n} games', { n: count })}</span>
+      <span className="mt-1 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">{count === 1 ? tr('1 game') : tr('{n} games', { n: count })}</span>
     </button>
   );
 }

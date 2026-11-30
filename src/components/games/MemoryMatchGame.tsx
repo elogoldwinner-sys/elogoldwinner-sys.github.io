@@ -19,8 +19,8 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-export function MemoryMatchGame({ items, onFinish }: GameProps) {
-  const pool = useMemo(() => shuffle(items).slice(0, Math.min(8, items.length)), [items]);
+export function MemoryMatchGame({ items, onFinish, maxQuestions }: GameProps) {
+  const pool = useMemo(() => shuffle(items).slice(0, Math.min(maxQuestions ?? 8, items.length)), [items]);
   const [cards, setCards] = useState<Card[]>([]);
   const [flipped, setFlipped] = useState<string[]>([]);
   const [matched, setMatched] = useState<string[]>([]);

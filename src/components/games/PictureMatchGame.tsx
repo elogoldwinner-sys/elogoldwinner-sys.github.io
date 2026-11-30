@@ -11,9 +11,9 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-export function PictureMatchGame({ items, onFinish }: GameProps) {
+export function PictureMatchGame({ items, onFinish, maxQuestions }: GameProps) {
   const withImages = useMemo(() => items.filter((i) => !!i.imageUrl), [items]);
-  const rounds = useMemo(() => shuffle(withImages).slice(0, Math.min(8, withImages.length)), [withImages]);
+  const rounds = useMemo(() => shuffle(withImages).slice(0, Math.min(maxQuestions ?? 8, withImages.length)), [withImages]);
   const [index, setIndex] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);

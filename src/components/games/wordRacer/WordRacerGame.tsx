@@ -46,8 +46,8 @@ interface Q { clue: string; opts: Opt[] }
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 function shuffle<T>(a: T[]): T[] { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
-function buildQuestions(items: ContentItem[]): Q[] {
-  return shuffle(items).slice(0, Math.min(MAX_Q, items.length)).map((item) => {
+function buildQuestions(items: ContentItem[], max = MAX_Q): Q[] {
+  return shuffle(items).slice(0, Math.min(max, items.length)).map((item) => {
     const seen = new Set([norm(item.term)]);
     const wrong: string[] = [];
     for (const w of item.wrong ?? []) { const k = norm(w); if (k && !seen.has(k) && wrong.length < 2) { seen.add(k); wrong.push(w.trim()); } }
@@ -112,7 +112,7 @@ function loadImg(name: string): Promise<HTMLImageElement> {
   return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(i); i.src = `${BASE}${FILE_NO[name]}-${name}.webp`; });
 }
 
-export function WordRacerGame({ items, onFinish }: GameProps) {
+export function WordRacerGame({ items, onFinish, maxQuestions }: GameProps) {
   const fs = useFullscreen();
   const navigate = useNavigate();
   const exitGame = () => { if (fs.isFs) fs.exit(); if (window.history.length > 1) navigate(-1); else navigate('/library'); };
@@ -121,7 +121,7 @@ export function WordRacerGame({ items, onFinish }: GameProps) {
   const [car, setCar] = useState<CarId>('blue');
   const [ready, setReady] = useState(false);
   const imgs = useRef<Record<string, HTMLImageElement>>({});
-  const questions = useMemo(() => buildQuestions(items), [items]);
+  const questions = useMemo(() => buildQuestions(items, maxQuestions), [items, maxQuestions]);
 
   useEffect(() => {
     const names = ['bg-forest', 'bg-city', 'bg-space', 'bg-egypt', 'bg-saudi', 'bg-candy', 'bg-snow', 'bg-beach', 'car-blue', 'car-red', 'car-green', 'car-coupe', 'car-tuktuk', 'car-bus', 'car-truck', 'board', 'beam', 'pillar', 'turbo', 'crash', 'finish'];

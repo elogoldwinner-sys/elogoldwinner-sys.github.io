@@ -19,8 +19,8 @@ function scramble(word: string): { char: string; id: string }[] {
   return letters;
 }
 
-export function WordBuilderGame({ items, onFinish }: GameProps) {
-  const questions = useMemo(() => [...items].sort(() => Math.random() - 0.5).slice(0, Math.min(8, items.length)), [items]);
+export function WordBuilderGame({ items, onFinish, maxQuestions }: GameProps) {
+  const questions = useMemo(() => [...items].sort(() => Math.random() - 0.5).slice(0, Math.min(maxQuestions ?? 8, items.length)), [items]);
   const [index, setIndex] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [available, setAvailable] = useState(() => scramble(clean(questions[0]?.term ?? '')));

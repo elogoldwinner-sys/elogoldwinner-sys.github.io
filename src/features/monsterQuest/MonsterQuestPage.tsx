@@ -47,6 +47,7 @@ function FullscreenPrompt({ onEnter, onClose }: { onEnter: () => void; onClose: 
 
 function Shell() {
   const mq = useMq();
+  const { isAnonymous } = useAuth();
   const root = useRef<HTMLDivElement>(null);
   const fs = useShellFullscreen(root);
   const panel = usePanelBridge();   // set while a page (shop, bag...) is open over the world
@@ -73,6 +74,7 @@ function Shell() {
         <header className="mq-shell-head mb-3 flex items-center justify-between gap-3">
           <NavLink to="/monster-quest"><MqLogo /></NavLink>
           <div className="flex items-center gap-2 text-sm font-extrabold text-white">
+            {isAnonymous && <span className="rounded-full bg-white/20 px-3 py-1 text-xs" title={tr('Guest progress is saved on this device and browser only. If you clear your browser data or use another device, it is lost.')}>{tr('Play as guest')} · {tr('this device only')}</span>}
             <span className="mq-pill mq-pill-ico"><img src={ui('coin')} alt="" draggable={false} />{fmt(mq.state.coins)}</span><span className="mq-pill mq-pill-ico"><img src={ui('gem')} alt="" draggable={false} />{fmt(mq.state.gems)}</span><span className="mq-pill">Lv {mq.state.level}</span>
             {fs.supported && <button type="button" className="mq-pill mq-pill-ico mq-fs-btn" onClick={() => { sfx.click(); fs.toggle(); }} aria-pressed={fs.isFs} title={fs.isFs ? 'Exit full screen' : 'Play in full screen'}>{fs.isFs ? <><img src={ui('exit')} alt="" draggable={false} />{tr('Exit')}</> : '⛶ Full screen'}</button>}
           </div>
@@ -117,14 +119,25 @@ function Shell() {
 }
 
 export function MonsterQuestPage() {
-  const { profile, loading, signInWithGoogle } = useAuth();
+  const { profile, loading, signInWithGoogle, signInAsGuestPlayer } = useAuth();
+  const [guestBusy, setGuestBusy] = useState(false);
+  const [guestErr, setGuestErr] = useState<string | null>(null);
   if (loading) return <p className="p-10 text-center text-muted-foreground">{tr('Loading…')}</p>;
   if (!profile) {
     return (
       <div className="mq-root"><div className="mx-auto max-w-md px-4 py-16 text-center">
         <MqLogo className="mb-4" />
-        <p className="font-bold text-white">{tr('Monster Quest saves your monsters, coins and progress to your account, so you need to sign in to play.')}</p>
+        <p className="font-bold text-white">{tr('Monster Quest saves your monsters, coins and progress, so it needs a player account. Sign in, or play as a guest.')}</p>
         <button onClick={signInWithGoogle} className="mq-btn mq-btn-gold mt-5">{tr('Sign in to play')}</button>
+        <div className="mt-3">
+          <button
+            disabled={guestBusy}
+            onClick={async () => { setGuestBusy(true); setGuestErr(null); const e = await signInAsGuestPlayer(); if (e) setGuestErr(e); setGuestBusy(false); }}
+            className="mq-btn mq-btn-blue"
+          >{guestBusy ? tr('Loading…') : tr('Play as guest')}</button>
+        </div>
+        <p className="mt-3 text-xs font-semibold text-white/75">{tr('Guest progress is saved on this device and browser only. If you clear your browser data or use another device, it is lost.')}</p>
+        {guestErr && <p className="mt-2 text-xs font-bold text-red-200">{tr('Guest play is not available right now. Please sign in instead.')}</p>}
       </div></div>
     );
   }

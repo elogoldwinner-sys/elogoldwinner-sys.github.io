@@ -32,8 +32,8 @@ function editDistanceOne(a: string, b: string): boolean {
   return s.slice(i) === l.slice(i + 1);
 }
 
-export function TypingRaceGame({ items, onFinish }: GameProps) {
-  const questions = useMemo(() => [...items].sort(() => Math.random() - 0.5).slice(0, Math.min(10, items.length)), [items]);
+export function TypingRaceGame({ items, onFinish, maxQuestions }: GameProps) {
+  const questions = useMemo(() => [...items].sort(() => Math.random() - 0.5).slice(0, Math.min(maxQuestions ?? 10, items.length)), [items]);
   const [index, setIndex] = useState(0);
   const [input, setInput] = useState('');
   const [correctCount, setCorrectCount] = useState(0);

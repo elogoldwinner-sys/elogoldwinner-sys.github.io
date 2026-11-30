@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
@@ -27,6 +27,52 @@ export interface GameProps {
   skill?: SkillTemplate;
   /** `xpOverride` lets a game that scores its own XP (Critter Clash) replace the usual accuracy-based amount. */
   onFinish: (accuracyPercent: number, xpOverride?: number) => void;
+  /** Round length chosen by the player (how many questions to play). Games without a chooser ignore it. */
+  maxQuestions?: number;
+}
+
+/** Round lengths a player can pick per game. `def` is the length the game has always used, so it stays the default. */
+const ROUND_CHOICES: Partial<Record<GameKey, { def: number; options: number[] }>> = {
+  'typing-race': { def: 10, options: [5, 10, 15, 20] },
+  'word-racer': { def: 10, options: [5, 10, 15, 20] },
+  'block-quest': { def: 10, options: [5, 10, 15, 20] },
+  'hangman': { def: 5, options: [3, 5, 10] },
+  'word-builder': { def: 8, options: [5, 8, 12] },
+  'memory-match': { def: 8, options: [4, 6, 8] },
+  'picture-match': { def: 8, options: [4, 6, 8] },
+};
+
+function availableCount(gameKey: GameKey, items: ContentSet['items']): number {
+  return gameKey === 'picture-match' ? items.filter((i) => !!i.imageUrl).length : items.length;
+}
+
+function roundOptions(gameKey: GameKey, items: ContentSet['items']): { def: number; options: number[] } | null {
+  const c = ROUND_CHOICES[gameKey];
+  if (!c) return null;
+  const n = gameKey === 'picture-match' ? items.filter((i) => !!i.imageUrl).length : items.length;
+  const options = c.options.filter((o) => o <= n);
+  if (options.length < 2) return null;
+  return { def: options.includes(c.def) ? c.def : options[options.length - 1], options };
+}
+
+function RoundChooser({ gameKey, choice, onStart }: { gameKey: GameKey; choice: { def: number; options: number[] }; onStart: (n: number) => void }) {
+  const key = `lingobite:rounds:${gameKey}`;
+  let saved = 0; try { saved = Number(localStorage.getItem(key)) || 0; } catch { /* storage blocked */ }
+  const [n, setN] = useState(choice.options.includes(saved) ? saved : choice.def);
+  return (
+    <div className="card-surface mx-auto max-w-md p-6 text-center">
+      <h2 className="font-display text-xl font-bold text-primary">{tr('How many questions?')}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{tr('Pick a shorter or longer round.')}</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label={tr('How many questions?')}>
+        {choice.options.map((o) => (
+          <button key={o} type="button" onClick={() => setN(o)} aria-pressed={n === o}
+            className={`min-w-14 rounded-full px-4 py-2 text-lg font-bold ${n === o ? 'bg-primary text-primary-foreground' : 'border border-border bg-card text-primary hover:border-secondary'}`}>{o}</button>
+        ))}
+      </div>
+      <button type="button" onClick={() => { try { localStorage.setItem(key, String(n)); } catch { /* storage blocked */ } onStart(n); }}
+        className="mt-5 w-full rounded-lg bg-secondary px-4 py-3 text-lg font-semibold text-secondary-foreground hover:opacity-90">{tr('Start')}</button>
+    </div>
+  );
 }
 
 const GAME_COMPONENTS: Record<GameKey, React.ComponentType<GameProps>> = {
@@ -58,6 +104,8 @@ export function GameShell() {
   const [xpEarned, setXpEarned] = useState(0);
   const startRef = useRef<number>(Date.now());
   const countedRef = useRef(false);
+  const [rounds, setRounds] = useState<number | null>(null);
+  const [roundKey, setRoundKey] = useState(0);
 
   useEffect(() => {
     if (!setId) return;
@@ -72,6 +120,27 @@ export function GameShell() {
       startRef.current = Date.now();
     });
   }, [setId]);
+
+  const opts = useMemo(() => (set && gameKey ? roundOptions(gameKey, set.items) : null), [set, gameKey]);
+  // A teacher can fix the round length in the link (?n=10). It is capped to the set size and the game's own maximum;
+  // anything else (missing, not a number, a game without a chooser) falls back to the game's usual length.
+  const preset = useMemo(() => {
+    const n = Number(searchParams.get('n'));
+    if (!opts || !gameKey || !Number.isInteger(n) || n < 1) return null;
+    const cap = Math.max(...ROUND_CHOICES[gameKey]!.options);
+    return Math.max(opts.options[0], Math.min(n, cap, availableCount(gameKey, set!.items)));
+  }, [opts, gameKey, set, searchParams]);
+  const choice = opts && !ref && preset == null ? opts : null;
+  const effectiveRounds = rounds ?? preset;
+  const playItems = useMemo(() => {
+    if (!set) return [];
+    if (!opts || effectiveRounds == null) return set.items;
+    const pool = gameKey === 'picture-match' ? set.items.filter((i) => !!i.imageUrl) : set.items;
+    const rest = gameKey === 'picture-match' ? set.items.filter((i) => !i.imageUrl) : [];
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    return [...shuffled.slice(0, effectiveRounds), ...rest];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [set, opts, effectiveRounds, roundKey, gameKey]);
 
   if (loading) return <p className="p-8 text-center text-muted-foreground">{tr('Loading game...')}</p>;
   if (!set || !gameKey || !GAME_COMPONENTS[gameKey]) {
@@ -139,7 +208,7 @@ export function GameShell() {
           </div>
           {isGuest && <p className="mt-4 text-xs text-muted-foreground">{t('guestNoticeSave')} (session XP: {guestXP})</p>}
           <div className="mt-6 flex justify-center gap-3">
-            <button onClick={() => { setFinished(false); startRef.current = Date.now(); }} className="rounded-lg bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">
+            <button onClick={() => { setFinished(false); setRounds(null); setRoundKey((k) => k + 1); startRef.current = Date.now(); }} className="rounded-lg bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">
               {tr('Play again')}
             </button>
             <Link to="/library" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-primary">
@@ -156,7 +225,11 @@ export function GameShell() {
       <p className="text-sm uppercase tracking-wide text-secondary">{tr(gameDef.name)}</p>
       <h1 className="font-display text-2xl font-bold text-primary">{set.title}</h1>
       <div className="mt-6 ltr-always">
-        <GameComponent items={set.items} skill={set.skill} onFinish={handleFinish} />
+        {choice && rounds == null ? (
+          <RoundChooser gameKey={gameKey} choice={choice} onStart={(n) => { setRounds(n); startRef.current = Date.now(); }} />
+        ) : (
+          <GameComponent key={roundKey} items={playItems} skill={set.skill} maxQuestions={opts ? effectiveRounds ?? undefined : undefined} onFinish={handleFinish} />
+        )}
       </div>
     </div>
   );

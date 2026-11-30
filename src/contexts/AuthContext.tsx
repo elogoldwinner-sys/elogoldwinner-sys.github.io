@@ -10,6 +10,9 @@ interface AuthContextValue {
   isGuest: boolean;
   signInWithGoogle: () => Promise<void>;
   continueAsGuest: () => void;
+  /** Real (anonymous) Supabase account so progress is saved on the server. Returns an error message or null. */
+  signInAsGuestPlayer: () => Promise<string | null>;
+  isAnonymous: boolean;
   signOut: () => Promise<void>;
   giveConsent: (parentEmail?: string) => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -95,6 +98,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(false);
   };
 
+  const signInAsGuestPlayer = async (): Promise<string | null> => {
+    const { error } = await supabase.auth.signInAnonymously();
+    return error ? error.message : null;
+  };
+
   const signOut = async () => {
     setIsGuest(false);
     await supabase.auth.signOut();
@@ -114,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ session, profile, loading, isGuest, signInWithGoogle, continueAsGuest, signOut, giveConsent, refreshProfile }}>
+    <AuthContext.Provider value={{ session, profile, loading, isGuest, isAnonymous: session?.user?.is_anonymous === true, signInAsGuestPlayer, signInWithGoogle, continueAsGuest, signOut, giveConsent, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );

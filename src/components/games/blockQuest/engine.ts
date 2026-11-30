@@ -88,8 +88,8 @@ function buildOptions(gateId: string, item: ContentItem, all: ContentItem[]): Po
  *  - vocabulary : portals, with the odd listen gate and letter bridge
  *  - grammar / reading : portals (the clue is the sentence or question)
  */
-export function buildGates(items: ContentItem[], skill: SkillTemplate | undefined): Gate[] {
-  const picked = shuffle(items).slice(0, Math.min(MAX_GATES, items.length));
+export function buildGates(items: ContentItem[], skill: SkillTemplate | undefined, max = MAX_GATES): Gate[] {
+  const picked = shuffle(items).slice(0, Math.min(max, items.length));
   const speech = speechAvailable();
 
   return picked.map((item, i) => {

@@ -13,6 +13,7 @@ export function GamePickerPage() {
   const { setId } = useParams<{ setId: string }>();
   const [searchParams] = useSearchParams();
   const ref = searchParams.get('ref');
+  const nRaw = searchParams.get('n');
   const [set, setSet] = useState<ContentSet | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -27,7 +28,7 @@ export function GamePickerPage() {
   const games = compatibleGames(set.items, set.skill);
 
   return (
-    <div className="kid-picker mx-auto max-w-4xl px-4 py-10">
+    <div className="kid-picker mx-auto max-w-4xl px-4 pt-10 pb-28">
       <div className="kid-page-head">
         <p className="kid-pill text-sm uppercase tracking-wide text-secondary">{setLabel(subj.subjects, set)}</p>
         <h1 className="kid-big-title font-display text-3xl font-bold text-primary">{set.title}</h1>
@@ -41,7 +42,7 @@ export function GamePickerPage() {
             // Carry the LingoTrace ref token through to the actual game route
             // (if present) so the finished score can still be attributed and
             // reported back — the picker itself never needs it otherwise.
-            to={`/play/${set.id}/${g.key}${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`}
+            to={`/play/${set.id}/${g.key}${(() => { const q = new URLSearchParams(); if (ref) q.set('ref', ref); if (nRaw) q.set('n', nRaw); const t = q.toString(); return t ? `?${t}` : ''; })()}`}
             data-game={g.key}
             className="kid-game-card card-surface flex items-center gap-4 p-5 hover:border-secondary"
           >

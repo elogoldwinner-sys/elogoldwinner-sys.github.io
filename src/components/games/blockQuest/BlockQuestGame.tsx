@@ -58,11 +58,11 @@ function Star({ filled, delay, size = 48 }: { filled: boolean; delay: number; si
   );
 }
 
-export function BlockQuestGame({ items, skill, onFinish }: GameProps) {
+export function BlockQuestGame({ items, skill, onFinish, maxQuestions }: GameProps) {
   const [searchParams] = useSearchParams();
   const raceLocked = searchParams.get('mode') === 'race';
 
-  const gates = useMemo(() => buildGates(items, skill), [items, skill]);
+  const gates = useMemo(() => buildGates(items, skill, maxQuestions), [items, skill, maxQuestions]);
   const av = useAvatarState();
   const figure = { gender: av.gender ?? ('boy' as const), look: av.looks[av.gender ?? 'boy'] };
   const [sfxEnabled, setSfxEnabled] = useEscapeRoomSfxEnabled();

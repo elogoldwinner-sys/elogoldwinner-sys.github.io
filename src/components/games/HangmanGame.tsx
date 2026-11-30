@@ -6,8 +6,8 @@ import { tr } from '../../i18n/tr';
 import { ARABIC_KEYBOARD, LATIN_KEYBOARD, isArabicText, letterKey, stripMarks } from '../../lib/arabicText';
 const MAX_MISSES = 6;
 
-export function HangmanGame({ items, onFinish }: GameProps) {
-  const rounds = useMemo(() => [...items].sort(() => Math.random() - 0.5).slice(0, Math.min(5, items.length)), [items]);
+export function HangmanGame({ items, onFinish, maxQuestions }: GameProps) {
+  const rounds = useMemo(() => [...items].sort(() => Math.random() - 0.5).slice(0, Math.min(maxQuestions ?? 5, items.length)), [items]);
   const [index, setIndex] = useState(0);
   const [wonCount, setWonCount] = useState(0);
   const [guessed, setGuessed] = useState<string[]>([]);

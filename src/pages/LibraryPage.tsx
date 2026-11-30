@@ -28,6 +28,7 @@ export function LibraryPage() {
   const [loading, setLoading] = useState(true);
   const [reportedIds, setReportedIds] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [shareN, setShareN] = useState<number>(0); // 0 = game default round length
   const [showOthers, setShowOthers] = useState(false);
   // a teacher sees the subjects they are approved for; everyone else sees all
   const onlyIds: string[] | null = profile?.role === 'teacher' && subj.ready && !showOthers ? subj.allowed.map((x) => x.id) : null;
@@ -60,13 +61,13 @@ export function LibraryPage() {
   // not just ones this teacher authored, same link format as the
   // "Copy link" button on My Content.
   const handleShare = (id: string) => {
-    navigator.clipboard.writeText(`${window.location.origin}${import.meta.env.BASE_URL}play/${id}`);
+    navigator.clipboard.writeText(`${window.location.origin}${import.meta.env.BASE_URL}play/${id}${shareN ? `?n=${shareN}` : ''}`);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
 
   return (
-    <div className="kid-lib mx-auto max-w-6xl px-4 py-10">
+    <div className="kid-lib mx-auto max-w-6xl px-4 pt-10 pb-28">
       <div className="kid-sticky-head kid-page-head">
       <p className="kid-pill kid-only">{tr('Library')}</p>
       <h1 className="kid-big-title font-display text-3xl font-bold text-primary">{tr('Content Library')}</h1>
@@ -78,6 +79,14 @@ export function LibraryPage() {
       <Link to="/monster-quest" className="mt-3 ml-2 inline-flex items-center gap-2 rounded-xl border-2 border-secondary px-4 py-2 text-sm font-bold text-primary hover:bg-secondary/10">
         🐲 Monster Quest: explore, answer questions, capture monsters
       </Link>
+
+      <label className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-primary">
+        {tr('Questions per round in copied links')}
+        <select value={shareN} onChange={(e) => setShareN(Number(e.target.value))} className="rounded-lg border border-border bg-card px-2 py-1">
+          <option value={0}>{tr('Game default')}</option>
+          {[5, 10, 15, 20].map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
+      </label>
 
       </div>
 
