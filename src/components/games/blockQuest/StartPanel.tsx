@@ -30,17 +30,17 @@ export function StartPanel({
   }
   return (
     <div className="mt-3 rounded-2xl border-2 border-border bg-card p-4">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:flex-nowrap">
         <AvatarImage gender={av.gender} look={av.looks[av.gender]} view="body" size={88} className="shrink-0" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[9rem] flex-1">
           <p className="font-display text-xl font-bold text-primary">{tr('Pick your world')}</p>
           <p className="text-sm text-muted-foreground">{tr('Run to each gate, then choose the right portal.')}</p>
         </div>
-        <div className="flex shrink-0 flex-col gap-1.5">
-          <Link to="/store" className="rounded-xl border-2 border-border px-3 py-1.5 text-center text-sm font-bold text-primary hover:border-secondary">
+        <div className="flex w-full shrink-0 flex-row flex-wrap gap-1.5 sm:w-auto sm:flex-col">
+          <Link to="/store" className="flex-1 rounded-xl border-2 border-border px-3 py-1.5 text-center text-sm font-bold text-primary hover:border-secondary sm:flex-none">
             🛍️ Style Store · 🪙 {av.coins}
           </Link>
-          <Link to="/avatar" className="rounded-xl border-2 border-border px-3 py-1.5 text-center text-sm font-bold text-primary hover:border-secondary">
+          <Link to="/avatar" className="flex-1 rounded-xl border-2 border-border px-3 py-1.5 text-center text-sm font-bold text-primary hover:border-secondary sm:flex-none">
             {tr('My Avatar')}
           </Link>
         </div>

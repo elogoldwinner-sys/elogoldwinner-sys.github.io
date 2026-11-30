@@ -436,7 +436,12 @@ export function BlockQuestGame({ items, skill, onFinish, maxQuestions }: GamePro
                     </button>
                   )}
                 </div>
-                {gate.item.passage && <p dir="auto" className="mb-1 max-h-28 overflow-y-auto rounded-lg bg-[#fff6d6] p-2 text-[12px] font-semibold leading-snug text-[#2B2B6B]">{gate.item.passage}</p>}
+                {asking && gate.item.passage && (
+                  <div className="mb-1">
+                    <p dir="auto" data-testid="bq-passage" className="max-h-[38vh] touch-pan-y overflow-y-auto overscroll-contain rounded-lg bg-[#fff6d6] p-2 text-start text-[12px] font-semibold leading-snug text-[#2B2B6B]">{gate.item.passage}</p>
+                    {gate.item.passage.length > 160 && <p className="mt-0.5 text-[10px] font-bold text-[#7a5b00]">↕ {tr('Scroll to read the whole text')}</p>}
+                  </div>
+                )}
                 {gate.kind !== 'listen' && <p className="font-display text-[13px] font-bold leading-snug text-primary sm:text-[15px]">{gate.item.clue}</p>}
                 {bannerHelp && <p className="text-[10px] leading-tight text-muted-foreground sm:text-[11px]">{bannerHelp}</p>}
               </div>
