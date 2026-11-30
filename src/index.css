@@ -171,3 +171,6 @@ button:not(:disabled):active {
 .takeover-dark { background: #0b2566; }
 .takeover .mq-root:not(.is-fs) { min-height: 100%; }
 .takeover-bar { position: sticky; top: 0; z-index: 5; padding: 8px 12px; }
+
+/* game full screen: hide the site menu and the install bar */
+html.game-fs #root > div > header, html.game-fs .kid-sb-toggle, html.game-fs [data-install-dock] { display: none !important; }

@@ -106,6 +106,15 @@ export function GameShell() {
   const countedRef = useRef(false);
   const [rounds, setRounds] = useState<number | null>(null);
   const [roundKey, setRoundKey] = useState(0);
+  // Full screen: a fixed overlay (works on iPhone too). Critter Clash and Word Racer have their own full screen.
+  const [fs, setFs] = useState(false);
+  useEffect(() => {
+    if (!fs) return;
+    document.documentElement.classList.add('game-fs');
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFs(false); };
+    window.addEventListener('keydown', onKey);
+    return () => { document.documentElement.classList.remove('game-fs'); window.removeEventListener('keydown', onKey); };
+  }, [fs]);
 
   useEffect(() => {
     if (!setId) return;
@@ -220,15 +229,24 @@ export function GameShell() {
     );
   }
 
+  const ownFullscreen = gameKey === 'critter-clash' || gameKey === 'word-racer';
   return (
+    <div className={fs ? 'fixed inset-0 z-[100] overflow-y-auto bg-background' : undefined} data-fullscreen={fs ? 'on' : undefined}>
     <div className="mx-auto max-w-3xl px-4 py-8">
+      <div className="mb-3 flex items-center justify-between gap-2">
       <Link
         to={`/play/${set.id}${(() => { const q = new URLSearchParams(); if (ref) q.set('ref', ref); const n = searchParams.get('n'); if (n) q.set('n', n); const s = q.toString(); return s ? `?${s}` : ''; })()}`}
-        className="inline-flex items-center gap-1 rounded-full border border-border bg-white/80 px-3 py-1.5 text-sm font-semibold text-primary shadow-sm hover:border-secondary mb-3"
+        className="inline-flex items-center gap-1 rounded-full border border-border bg-white/80 px-3 py-1.5 text-sm font-semibold text-primary shadow-sm hover:border-secondary"
         data-testid="back-to-games"
       >
         <span aria-hidden="true" className="rtl:rotate-180">‹</span> {tr('Back to games')}
       </Link>
+      {!ownFullscreen && (
+        <button type="button" onClick={() => setFs((v) => !v)} className="inline-flex items-center gap-1 rounded-full border border-border bg-white/80 px-3 py-1.5 text-sm font-semibold text-primary shadow-sm hover:border-secondary" data-testid="game-fullscreen">
+          {fs ? `✕ ${tr('Exit full screen')}` : `⛶ ${tr('Full screen')}`}
+        </button>
+      )}
+      </div>
       <p className="text-sm uppercase tracking-wide text-secondary">{tr(gameDef.name)}</p>
       <h1 className="font-display text-2xl font-bold text-primary">{set.title}</h1>
       <div className="mt-6 ltr-always">
@@ -238,6 +256,7 @@ export function GameShell() {
           <GameComponent key={roundKey} items={playItems} skill={set.skill} maxQuestions={opts ? effectiveRounds ?? undefined : undefined} onFinish={handleFinish} />
         )}
       </div>
+    </div>
     </div>
   );
 }

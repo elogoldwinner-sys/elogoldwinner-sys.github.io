@@ -128,6 +128,7 @@ export function InstallDock() {
 
   return createPortal(
     <div
+      data-install-dock
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-center gap-2 px-3 pb-3 print:hidden"
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
