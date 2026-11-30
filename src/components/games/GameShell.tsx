@@ -222,6 +222,13 @@ export function GameShell() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
+      <Link
+        to={`/play/${set.id}${(() => { const q = new URLSearchParams(); if (ref) q.set('ref', ref); const n = searchParams.get('n'); if (n) q.set('n', n); const s = q.toString(); return s ? `?${s}` : ''; })()}`}
+        className="inline-flex items-center gap-1 rounded-full border border-border bg-white/80 px-3 py-1.5 text-sm font-semibold text-primary shadow-sm hover:border-secondary mb-3"
+        data-testid="back-to-games"
+      >
+        <span aria-hidden="true" className="rtl:rotate-180">‹</span> {tr('Back to games')}
+      </Link>
       <p className="text-sm uppercase tracking-wide text-secondary">{tr(gameDef.name)}</p>
       <h1 className="font-display text-2xl font-bold text-primary">{set.title}</h1>
       <div className="mt-6 ltr-always">

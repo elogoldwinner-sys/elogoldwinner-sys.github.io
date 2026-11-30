@@ -436,6 +436,7 @@ export function BlockQuestGame({ items, skill, onFinish, maxQuestions }: GamePro
                     </button>
                   )}
                 </div>
+                {gate.item.passage && <p dir="auto" className="mb-1 max-h-28 overflow-y-auto rounded-lg bg-[#fff6d6] p-2 text-[12px] font-semibold leading-snug text-[#2B2B6B]">{gate.item.passage}</p>}
                 {gate.kind !== 'listen' && <p className="font-display text-[13px] font-bold leading-snug text-primary sm:text-[15px]">{gate.item.clue}</p>}
                 {bannerHelp && <p className="text-[10px] leading-tight text-muted-foreground sm:text-[11px]">{bannerHelp}</p>}
               </div>

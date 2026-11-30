@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { Takeover } from '../../components/common/Takeover';
+import { NavLink, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { MqProvider, useMq } from './context';
 import { MqLogo } from './art/Logo';
@@ -72,7 +73,10 @@ function Shell() {
     <div ref={root} className={`mq-root ${fs.isFs ? 'is-fs' : ''}`} style={{ '--mq-bg': menuBackground() } as CSSProperties}>
       <div className="mq-shell mx-auto max-w-6xl px-3 pb-24 pt-3 sm:px-5">
         <header className="mq-shell-head mb-3 flex items-center justify-between gap-3">
-          <NavLink to="/monster-quest"><MqLogo /></NavLink>
+          <div className="flex items-center gap-2">
+            <Link to="/library" className="mq-pill" data-testid="mq-leave">‹ {tr('Leave')}</Link>
+            <NavLink to="/monster-quest"><MqLogo /></NavLink>
+          </div>
           <div className="flex items-center gap-2 text-sm font-extrabold text-white">
             {isAnonymous && <span className="rounded-full bg-white/20 px-3 py-1 text-xs" title={tr('Guest progress is saved on this device and browser only. If you clear your browser data or use another device, it is lost.')}>{tr('Play as guest')} · {tr('this device only')}</span>}
             <span className="mq-pill mq-pill-ico"><img src={ui('coin')} alt="" draggable={false} />{fmt(mq.state.coins)}</span><span className="mq-pill mq-pill-ico"><img src={ui('gem')} alt="" draggable={false} />{fmt(mq.state.gems)}</span><span className="mq-pill">Lv {mq.state.level}</span>
@@ -125,8 +129,9 @@ export function MonsterQuestPage() {
   if (loading) return <p className="p-10 text-center text-muted-foreground">{tr('Loading…')}</p>;
   if (!profile) {
     return (
-      <div className="mq-root"><div className="mx-auto max-w-md px-4 py-16 text-center">
-        <MqLogo className="mb-4" />
+      <Takeover dark><div className="mq-root"><div className="mx-auto max-w-md px-4 py-16 text-center">
+        <Link to="/library" className="mq-pill" data-testid="mq-leave">‹ {tr('Leave')}</Link>
+        <MqLogo className="my-4" />
         <p className="font-bold text-white">{tr('Monster Quest saves your monsters, coins and progress, so it needs a player account. Sign in, or play as a guest.')}</p>
         <button onClick={signInWithGoogle} className="mq-btn mq-btn-gold mt-5">{tr('Sign in to play')}</button>
         <div className="mt-3">
@@ -138,9 +143,9 @@ export function MonsterQuestPage() {
         </div>
         <p className="mt-3 text-xs font-semibold text-white/75">{tr('Guest progress is saved on this device and browser only. If you clear your browser data or use another device, it is lost.')}</p>
         {guestErr && <p className="mt-2 text-xs font-bold text-red-200">{tr('Guest play is not available right now. Please sign in instead.')}</p>}
-      </div></div>
+      </div></div></Takeover>
     );
   }
-  return <MqProvider><Shell /></MqProvider>;
+  return <Takeover dark><MqProvider><Shell /></MqProvider></Takeover>;
 }
 export default MonsterQuestPage;

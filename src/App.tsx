@@ -55,6 +55,7 @@ const AdminSubjectsPage = lazyRetry(() => import('./features/subjects/AdminSubje
 const StorePage = lazyRetry(() => import('./pages/StorePage').then((m) => ({ default: m.StorePage })));
 const pageFallback = <p className="p-10 text-center text-muted-foreground">{tr('Loading...')}</p>;
 import './i18n/config';
+import { Takeover } from './components/common/Takeover';
 
 import { tr } from './i18n/tr';
 /** The install pill floats over the bottom of the screen, so it must not sit on top of answer buttons while a game is being played. */
@@ -87,8 +88,8 @@ export default function App() {
                 <Route path="/library" element={<LibraryPage />} />
                 <Route path="/play/:setId" element={<ConsentGate><GamePickerPage /></ConsentGate>} />
                 <Route path="/play/:setId/:gameKey" element={<ConsentGate><GameShell /></ConsentGate>} />
-                <Route path="/hunt" element={<ConsentGate><HuntEntryPage /></ConsentGate>} />
-                <Route path="/hunt/:code" element={<ConsentGate><HuntRoomPage /></ConsentGate>} />
+                <Route path="/hunt" element={<Takeover><ConsentGate><HuntEntryPage /></ConsentGate></Takeover>} />
+                <Route path="/hunt/:code" element={<Takeover><ConsentGate><HuntRoomPage /></ConsentGate></Takeover>} />
                 <Route path="/critter" element={<ConsentGate><CritterEntryPage /></ConsentGate>} />
                 <Route path="/critter/:code" element={<ConsentGate><CritterRoomPage /></ConsentGate>} />
                 <Route path="/monster-quest/*" element={<ConsentGate><Suspense fallback={pageFallback}><MonsterQuestPage /></Suspense></ConsentGate>} />

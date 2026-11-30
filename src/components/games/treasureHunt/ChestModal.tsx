@@ -103,6 +103,7 @@ export function ChestModal({
           <>
             {q.item.imageUrl && <img src={q.item.imageUrl} alt="" className="mx-auto mt-3 max-h-32 rounded-xl border-2 border-[#2B2B6B]/30 object-contain" />}
             {q.item.audio && <div className="mt-3 text-center"><ListenButton text={q.item.audio} /></div>}
+            {q.item.passage && <p dir="auto" className="mt-3 max-h-40 overflow-y-auto rounded-2xl bg-[#fff6d6] p-3 text-sm font-semibold leading-relaxed text-[#2B2B6B]" data-testid="chest-passage">{q.item.passage}</p>}
             <p dir="auto" className="mt-3 rounded-2xl bg-white p-3 text-base font-bold text-[#2B2B6B] shadow-inner">{q.item.clue}</p>
 
             {q.tier === 'gold' ? (

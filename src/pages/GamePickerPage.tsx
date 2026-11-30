@@ -29,6 +29,9 @@ export function GamePickerPage() {
 
   return (
     <div className="kid-picker mx-auto max-w-4xl px-4 pt-10 pb-28">
+      <Link to="/library" className="inline-flex items-center gap-1 rounded-full border border-border bg-white/80 px-3 py-1.5 text-sm font-semibold text-primary shadow-sm hover:border-secondary mb-2" data-testid="back-to-library">
+        <span aria-hidden="true" className="rtl:rotate-180">‹</span> {tr('Back to library')}
+      </Link>
       <div className="kid-page-head">
         <p className="kid-pill text-sm uppercase tracking-wide text-secondary">{setLabel(subj.subjects, set)}</p>
         <h1 className="kid-big-title font-display text-3xl font-bold text-primary">{set.title}</h1>
