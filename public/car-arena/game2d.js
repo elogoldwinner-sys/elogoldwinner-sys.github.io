@@ -74,6 +74,9 @@ const MAX_SPEED = 30, ACCEL = 26, BRAKE = 46, GRIP = 7.5, GRIP_HAND = 1.6, DRAG 
 const params = new URLSearchParams(location.search);
 const POINT = params.get('ctrl') !== 'classic';   // default: point-to-go. ?ctrl=classic keeps the old steering for comparison
 const EMBED = params.get('embed') === '1' && window.parent !== window;   // opened inside LingoBite Play: items come from the parent page
+const COMBAT = EMBED || params.get('combat') === '1';   // hit points, rival attacks, last car standing, places, car colour
+const HP_MAX = 3, GAME_SEC = 180;
+const PALETTE = [{ n: 'Teal', d: 0 }, { n: 'Blue', d: 40 }, { n: 'Red', d: 180 }, { n: 'Orange', d: -150 }, { n: 'Yellow', d: -120 }, { n: 'Purple', d: 100 }];
 const QUIZ = EMBED || params.get('quiz') !== '0';   // solo question mode (default). ?quiz=0 = pads give items directly
 const SPLIT = params.get('ctrl') !== 'point' && params.get('ctrl') !== 'classic';   // default: split (upper stick half = forward + steer, lower = reverse). ?ctrl=point or ?ctrl=classic for the others
 if (POINT) document.body.classList.add('point');
@@ -198,13 +201,13 @@ class Game {
     this.floorOrig = img.floor; this.setLook(params.get('floor') || DEFAULT_LOOK); this.botImgs = [150, 100, -70].map((d) => tintCar(img.car, d)); this.grass = makeGrass();
     this.grassPat = this.g.createPattern(this.grass, 'repeat');
     this.st = { x: 0, z: START_Z, h: Math.PI, vx: 0, vz: 0, yaw: 0, steer: 0 };
-    this.cam = { x: 0, z: START_Z }; this.dust = []; this.sparks = []; this.rings = []; this._sh = new Map(); this.skids = []; this.nitro = 1; this.boostK = 0; this.shield = 0; this.nitroBoost = 0; this.oilT = 0; this.oilDir = 1; this.queue = []; this.sel = 0; this.pickups = 0; this._fp = false; this.dprCap = 2; this.acc = 0; this.pp = null; this._qsig = ''; this.slowN = 0; this.shots = []; this.oils = []; this.padInfo = null; this.bots = [[-24, 6, 1], [24, -8, 2], [30, -22, 3.5]].slice(0, CONFIG.bots).map(([bx, bz, bh], i) => ({ x: bx, z: bz, h: bh, freeze: 0, vx: 0, vz: 0, spin: 0, slow: 0, dir: 1, img: this.botImgs[i], wp: null, wpT: 0, stuck: 0 })); this.bots.forEach((b) => this.pickWp(b)); this.hitPt = null; this.shake = 0; this.t0 = performance.now();
+    this.cam = { x: 0, z: START_Z }; this.dust = []; this.sparks = []; this.rings = []; this._sh = new Map(); this.skids = []; this.nitro = 1; this.boostK = 0; this.shield = 0; this.nitroBoost = 0; this.oilT = 0; this.oilDir = 1; this.queue = []; this.sel = 0; this.pickups = 0; this._fp = false; this.dprCap = 2; this.acc = 0; this.pp = null; this._qsig = ''; this.slowN = 0; this.shots = []; this.oils = []; this.padInfo = null; this.bots = [[-24, 6, 1], [24, -8, 2], [30, -22, 3.5]].slice(0, CONFIG.bots).map(([bx, bz, bh], i) => ({ x: bx, z: bz, h: bh, freeze: 0, vx: 0, vz: 0, spin: 0, slow: 0, dir: 1, img: this.botImgs[i], wp: null, wpT: 0, stuck: 0, hp: HP_MAX, out: false, outAt: 0, atT: 2.5 + i * 1.2, lh: 0, pts: 0, dmg: 0, deaths: 0, rT: 0, inv: 0, hitCd: 0, name: 'Rival ' + (i + 1) })); this.bots.forEach((b) => this.pickWp(b)); this.hp = HP_MAX; this.pts = 0; this.dmg = 0; this.deaths = 0; this.rT = 0; this.inv = 0; this.lhMe = 0; this.timeLeft = GAME_SEC; this.timeUp = false; this.hitCd = 0; this.bshots = []; this.myOut = false; this.myOutAt = 0; this.finishT = 0; this.over = false; this.hold = COMBAT; this.carImg = null; this.hitPt = null; this.shake = 0; this.t0 = performance.now();
     const O = (type, x, z, r, extra = {}) => ({ type, x, z, r, wob: 0, ...extra });
     this.obs = []; this.quiz = null; this.stats = { asked: 0, right: 0 }; this.questions = new Questions(); this.limit = 0; if (QUIZ && !EMBED) this.questions.loadLive();
     this.resize(); addEventListener('resize', () => this.resize());
     this.last = performance.now(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
   }
-  reset() { this.stats = { asked: 0, right: 0 }; Object.assign(this.st, { x: 0, z: START_Z, h: Math.PI, vx: 0, vz: 0, yaw: 0, steer: 0 }); this.cam.x = 0; this.cam.z = START_Z; this.shield = 0; this.nitroBoost = 0; this.oilT = 0; this.queue = []; this.sel = 0; this.pickups = 0; for (const b of this.bots) { b.freeze = 0; b.spin = 0; b.slow = 0; } this.shots = []; this.oils = []; this.rings = []; for (const o of this.obs) o.wob = 0; }
+  reset() { this.stats = { asked: 0, right: 0 }; Object.assign(this.st, { x: 0, z: START_Z, h: Math.PI, vx: 0, vz: 0, yaw: 0, steer: 0 }); this.cam.x = 0; this.cam.z = START_Z; this.shield = 0; this.nitroBoost = 0; this.oilT = 0; this.queue = []; this.sel = 0; this.pickups = 0; for (const b of this.bots) { b.freeze = 0; b.spin = 0; b.slow = 0; b.hp = HP_MAX; b.out = false; b.outAt = 0; b.hitCd = 0; b.lh = 0; b.pts = 0; b.dmg = 0; b.deaths = 0; b.rT = 0; b.inv = 0; } this.pts = 0; this.deaths = 0; this.rT = 0; this.inv = 0; this.hp = HP_MAX; this.lhMe = 0; this.timeLeft = GAME_SEC; this.timeUp = false; this.hitCd = 0; this.bshots = []; this.myOut = false; this.finishT = 0; this.over = false; { const ec = document.getElementById('endcard'); if (ec) ec.style.display = 'none'; } this.shots = []; this.oils = []; this.rings = []; for (const o of this.obs) o.wob = 0; }
   resize() {
     const dpr = Math.min(devicePixelRatio || 1, this.dprCap || 2), W = innerWidth, H = innerHeight;
     this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr); this.W = W; this.H = H; this.dpr = dpr;
@@ -267,15 +270,20 @@ class Game {
     this.over = true; for (const k in keys) keys[k] = false;
     const el = document.getElementById('endcard'), s = this.stats;
     document.getElementById('endscore').textContent = s.right + ' / ' + s.asked;
+    let place = 0;
+    if (COMBAT) { const order = this.standings(), ord = ['1st', '2nd', '3rd', '4th']; place = order.find((c) => c.me).place;
+      document.getElementById('endrank').innerHTML = order.map((c, i) => '<div class="rk' + (c.me ? ' me' : '') + '"><b>' + ord[c.place - 1] + '</b><span>' + c.name + '</span><i>' + (c.pts + (c.pts === 1 ? ' hit' : ' hits')) + '</i></div>').join('');
+      document.getElementById('endttl').textContent = (this.timeUp ? 'Time is up! ' : '') + (place === 1 ? 'You win!' : 'You finished ' + ord[place - 1]); }
     el.style.display = 'flex';
-    document.getElementById('endbtn').onclick = () => { document.getElementById('endbtn').disabled = true; parent.postMessage({ type: 'car-arena:finish', correct: s.right, total: s.asked }, location.origin); };
+    if (EMBED) parent.postMessage({ type: 'car-arena:end', correct: s.right, total: s.asked, place }, location.origin);   // the score goes to Play right away; Finish only moves on
+    document.getElementById('endbtn').onclick = () => { document.getElementById('endbtn').disabled = true; parent.postMessage({ type: 'car-arena:finish', correct: s.right, total: s.asked, place }, location.origin); };
   }
   quizTick(dt) {
     const z = this.quiz; if (!z) return;
     if (!z.done) { z.t -= dt; document.getElementById('qbar').style.width = Math.max(0, z.t / CONFIG.questionTimerSec * 100) + '%'; if (z.t <= 0) this.answer(-1); return; }
     z.hold -= dt; if (z.hold > 0) return;
     const pad = z.pad; pad.t = CONFIG.padRespawn; this.quiz = null; this._qd = false; document.getElementById('quiz').style.display = 'none'; document.getElementById('qmsg').textContent = '';
-    this.stats.asked++; if (this.qResult) { this.stats.right++; this.grant(); }
+    this.stats.asked++; if (this.qResult) { this.stats.right++; this.grant(); if (COMBAT && this.hp < HP_MAX && !this.myOut) { this.hp++; this.toast('+1 repair', 1000); } }
     if (EMBED && this.limit && this.stats.asked >= this.limit) this.endRound();
     this.last = performance.now(); this.acc = 0;
   }
@@ -284,6 +292,30 @@ class Game {
   grant() {   // hook: the question phase will call this only after a correct answer
     if (this.queue.length >= CONFIG.queueMax) return false;
     const id = CONFIG.cycle[this.pickups++ % CONFIG.cycle.length]; this.queue.push(id); this.toast(CONFIG.weapons[id].name + '!'); return true;
+  }
+  /* ---- combat: 3 hit points each; a shot or a hard crash takes 1, a correct answer repairs 1, the shield blocks. Last car standing wins. ---- */
+  hurtBot(b, by) {
+    if (!COMBAT || b.out || b.hitCd > 0 || b.inv > 0 || this.over) return; b.hitCd = 0.6; b.lh = performance.now(); b.hp--; b.dmg++; this.pts += 1; this.splat(b.x, b.z, '#ff5050', 14); this.shake = Math.max(this.shake, 0.4);
+    if (b.hp <= 0) { b.out = true; b.rT = 4; b.deaths++; b.vx = b.vz = 0; b.freeze = 0; b.spin = 0; this.toast(b.name + ' is down!', 1400); }
+  }
+  hurtMe(by) {
+    if (!COMBAT || this.myOut || this.hitCd > 0 || this.inv > 0 || this.over) return;
+    if (this.shield > 0) { this.hitCd = 0.5; this.toast('Blocked!', 900); return; }
+    this.hitCd = 0.8; this.lhMe = performance.now(); this.hp--; this.dmg++; if (by) by.pts += 1; this.splat(this.st.x, this.st.z, '#ff5050', 14); this.shake = Math.max(this.shake, 0.6);
+    if (this.hp <= 0) { this.myOut = true; this.rT = 4; this.deaths++; this.toast('You are down! Back in 4 s', 2400); }
+  }
+  checkEnd() {}
+  respawnBot(b) { this.pickWp(b); const w = b.wp; b.x = w.x; b.z = w.z; b.vx = b.vz = 0; b.hp = HP_MAX; b.out = false; b.inv = 2; this.pickWp(b); this.splat(b.x, b.z, '#ffffff', 14); }
+  /* places: cars still running first (more hit points first), then the disabled ones, the last to go out ranks higher */
+  standings() {
+    const cars = [{ name: 'You', me: true, pts: this.pts, right: this.stats.right, dmg: this.dmg, deaths: this.deaths, lh: this.lhMe }, ...this.bots.map((b) => ({ name: b.name, pts: b.pts, right: 0, dmg: b.dmg, deaths: b.deaths, lh: b.lh }))];
+    const cmp = (a, b) => b.pts - a.pts || a.dmg - b.dmg || b.right - a.right;
+    cars.sort(cmp); cars.forEach((c, i) => { c.place = i && !cmp(cars[i - 1], c) ? cars[i - 1].place : i + 1; });
+    return cars;
+  }
+  setCar(i) {
+    const p = PALETTE[i] || PALETTE[0]; this.carImg = p.d ? tintCar(this.img.car, p.d) : null; this.myName = p.n;
+    const rest = PALETTE.filter((q, k) => k !== i); this.bots.forEach((b, k) => { b.img = tintCar(this.img.car, rest[k].d || 0); b.name = rest[k].n; });
   }
   fire() {
     const st = this.st; if (!this.queue.length) return; const id = this.queue[Math.min(this.sel, this.queue.length - 1)], w = CONFIG.weapons[id], fx = Math.sin(st.h), fz = Math.cos(st.h);
@@ -295,6 +327,8 @@ class Game {
   }
   /* power-ups, bots, shots, oil: everything that is not the player's own driving */
   world(st, dt, hit) {
+    if (COMBAT) { this.hitCd = Math.max(0, this.hitCd - dt); for (const b of this.bots) b.hitCd = Math.max(0, b.hitCd - dt); if (!this.over && !this.hold) { this.inv = Math.max(0, this.inv - dt); for (const b of this.bots) b.inv = Math.max(0, b.inv - dt);
+      if (this.myOut) { for (const k in keys) keys[k] = false; st.vx = st.vz = 0; this.rT -= dt; if (this.rT <= 0) { this.myOut = false; this.hp = HP_MAX; this.inv = 2.2; Object.assign(st, { x: 0, z: START_Z, h: Math.PI, vx: 0, vz: 0, yaw: 0, steer: 0 }); this.toast('Back in the race!', 1200); } } this.timeLeft -= dt; if (this.timeLeft <= 0) { this.timeLeft = 0; this.timeUp = true; this.endRound(); } } }
     this.shield = Math.max(0, this.shield - dt); this.nitroBoost = Math.max(0, this.nitroBoost - dt); this.oilT = Math.max(0, this.oilT - dt);
     if (keys.fire && !this._fp) this.fire(); this._fp = keys.fire;
     { let on = false; for (const r of RAMPS) { const lx = st.x - r.x, lz = st.z - r.z, al = lx * r.dx + lz * r.dz, ac = -lx * r.dz + lz * r.dx; if (Math.abs(al) < r.hh && Math.abs(ac) < r.hw && st.vx * r.dx + st.vz * r.dz > 4) { on = true; break; } } if (on) { if (!this.onRamp) this.toast('Boost ramp!'); this.nitroBoost = Math.max(this.nitroBoost, 0.9); } this.onRamp = on; }
@@ -312,17 +346,25 @@ class Game {
     // shots (gentle homing on the nearest bot ahead). Effects come from the item data.
     for (const sh of this.shots) {
       const w = CONFIG.weapons[sh.id]; sh.life -= dt; let tb = null, best = 1e9;
-      for (const b of this.bots) { const dx = b.x - sh.x, dz = b.z - sh.z, d = Math.hypot(dx, dz), dot = (dx * sh.vx + dz * sh.vz) / (d * Math.hypot(sh.vx, sh.vz) || 1); if (dot > 0.6 && d < 45 && d < best) { best = d; tb = b; } }
+      for (const b of this.bots) { if (b.out) continue; const dx = b.x - sh.x, dz = b.z - sh.z, d = Math.hypot(dx, dz), dot = (dx * sh.vx + dz * sh.vz) / (d * Math.hypot(sh.vx, sh.vz) || 1); if (dot > 0.6 && d < 45 && d < best) { best = d; tb = b; } }
       if (tb) { const sp = Math.hypot(sh.vx, sh.vz), a0 = Math.atan2(sh.vx, sh.vz), a1 = Math.atan2(tb.x - sh.x, tb.z - sh.z); let da = a1 - a0; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283; const a = a0 + Math.max(-3.2 * dt, Math.min(3.2 * dt, da)); sh.vx = Math.sin(a) * sp; sh.vz = Math.cos(a) * sp; }
       sh.x += sh.vx * dt; sh.z += sh.vz * dt;
       let boom = sh.life <= 0;
-      for (const b of this.bots) if (Math.hypot(b.x - sh.x, b.z - sh.z) < CAR_R + 1.0) { if (w.freeze) { b.freeze = w.freeze; } else { b.spin = w.spin; b.slow = w.slow; b.dir = Math.random() < 0.5 ? -1 : 1; } boom = true; this.shake = 0.35; }
+      for (const b of this.bots) if (!b.out && Math.hypot(b.x - sh.x, b.z - sh.z) < CAR_R + 1.0) { this.hurtBot(b); if (w.freeze) { b.freeze = w.freeze; } else { b.spin = w.spin; b.slow = w.slow; b.dir = Math.random() < 0.5 ? -1 : 1; } boom = true; this.shake = 0.35; }
       if (!boom) { const px = sh.x - WALL.cx, pz = sh.z - WALL.cz; if (Math.abs(px) > WALL.hx - 1 || Math.abs(pz) > WALL.hz - 1) boom = true; for (const k of COLS) { const ex = k.x2 - k.x, ez = k.z2 - k.z, L2 = ex * ex + ez * ez, t = L2 ? Math.max(0, Math.min(1, ((sh.x - k.x) * ex + (sh.z - k.z) * ez) / L2)) : 0; if (Math.hypot(sh.x - (k.x + ex * t), sh.z - (k.z + ez * t)) < k.r + 0.6) boom = true; } }
       if (boom) { sh.life = -1; this.splat(sh.x, sh.z, w.glow || w.color, 16); }
     }
     compact(this.shots, (sh) => sh.life > 0);
+    for (const sh of this.bshots) {
+      sh.life -= dt; sh.x += sh.vx * dt; sh.z += sh.vz * dt; let boom = sh.life <= 0;
+      if (!this.myOut && Math.hypot(st.x - sh.x, st.z - sh.z) < CAR_R + 1.0) { this.hurtMe(sh.by); boom = true; }
+      if (!boom) { const px = sh.x - WALL.cx, pz = sh.z - WALL.cz; if (Math.abs(px) > WALL.hx - 1 || Math.abs(pz) > WALL.hz - 1) boom = true; for (const k of COLS) { const ex = k.x2 - k.x, ez = k.z2 - k.z, L2 = ex * ex + ez * ez, t = L2 ? Math.max(0, Math.min(1, ((sh.x - k.x) * ex + (sh.z - k.z) * ez) / L2)) : 0; if (Math.hypot(sh.x - (k.x + ex * t), sh.z - (k.z + ez * t)) < k.r + 0.6) boom = true; } }
+      if (boom) { sh.life = -1; this.splat(sh.x, sh.z, '#ff9ad9', 12); }
+    }
+    compact(this.bshots, (sh) => sh.life > 0);
     // bots
     for (const b of this.bots) {
+      if (b.out) { b.vx = b.vz = 0; b.rT -= dt; if (b.rT <= 0) this.respawnBot(b); continue; }
       b.wpT += dt; b.slow = Math.max(0, b.slow - dt); b.freeze = Math.max(0, b.freeze - dt);
       if (b.freeze > 0) { b.vx *= Math.exp(-10 * dt); b.vz *= Math.exp(-10 * dt); b.x += b.vx * dt; b.z += b.vz * dt; this.collide(b, CAR_R); }
       else {
@@ -339,11 +381,16 @@ class Game {
         const r = this.collide(b, CAR_R); if (r.hit > 3 || b.wpT > 9 || Math.hypot(b.wp.x - b.x, b.wp.z - b.z) < 6) this.pickWp(b);
         b.stuck = Math.hypot(b.vx, b.vz) < 2 && b.spin <= 0 ? b.stuck + dt : 0; if (b.stuck > 0.9) { this.pickWp(b); b.stuck = 0; b.h += (Math.random() < 0.5 ? -1 : 1) * 2.2; }
       }
+      if (COMBAT && !this.myOut && b.freeze <= 0 && b.spin <= 0 && !this.over) {
+        b.atT -= dt;
+        if (b.atT <= 0) { const ax = st.x - b.x, az = st.z - b.z, ad = Math.hypot(ax, az); let da = Math.atan2(ax, az) - b.h; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283;
+          if (ad < 42 && Math.abs(da) < 0.45) { const a = Math.atan2(ax, az) + (Math.random() - 0.5) * 0.16; this.bshots.push({ x: b.x + Math.sin(a) * CAR_R * 1.6, z: b.z + Math.cos(a) * CAR_R * 1.6, vx: Math.sin(a) * 40, vz: Math.cos(a) * 40, life: 1.4, by: b }); b.atT = 3.5 + Math.random() * 3; } else b.atT = 0.4; }
+      }
       // car vs car
       const dx = st.x - b.x, dz = st.z - b.z, rr = CAR_R * 1.9, d2 = dx * dx + dz * dz;
       if (d2 < rr * rr) { const d = Math.sqrt(d2) || 0.001, nx = dx / d, nz = dz / d; st.x += nx * (rr - d) * 0.6; st.z += nz * (rr - d) * 0.6; b.x -= nx * (rr - d) * 0.4; b.z -= nz * (rr - d) * 0.4;
         const vrel = (st.vx - b.vx) * nx + (st.vz - b.vz) * nz;
-        if (vrel < 0) { const j = -1.5 * vrel * 0.5, sk = this.shield > 0 ? 1.6 : 1; st.vx += nx * j * sk; st.vz += nz * j * sk; b.vx -= nx * j; b.vz -= nz * j; if (-vrel > 6) { this.shake = Math.min(1, -vrel / 20); this.splat((st.x + b.x) / 2, (st.z + b.z) / 2, 'rgb(255,200,80)', 8); } } }
+        if (vrel < 0) { const j = -1.5 * vrel * 0.5, sk = this.shield > 0 ? 1.6 : 1; st.vx += nx * j * sk; st.vz += nz * j * sk; b.vx -= nx * j; b.vz -= nz * j; if (-vrel > 7) { this.hurtMe(b); this.hurtBot(b); } if (-vrel > 6) { this.shake = Math.min(1, -vrel / 20); this.splat((st.x + b.x) / 2, (st.z + b.z) / 2, 'rgb(255,200,80)', 8); } } }
     }
   }
   /* point-to-go: the stick (or the arrow keys / WASD) gives a world direction. The car turns toward it by itself (turn rate limited and
@@ -537,11 +584,15 @@ class Game {
     for (const it of list) {
       if (it.car) {
         if (this.boostK > 0.03) { const k = this.boostK, fx = Math.sin(st.h), fz = Math.cos(st.h); g.save(); g.globalCompositeOperation = 'lighter'; for (const [ox, oz, rad, al] of [[0, 0, 3.2, 0.32], [-fx * 2.3 * CS, -fz * 2.3 * CS, 3.8, 0.5]]) { const cx = this.px(st.x + ox), cy = this.py(st.z + oz), R = rad * CS * S * 0.62, gr = g.createRadialGradient(cx, cy, 0, cx, cy, R); gr.addColorStop(0, `rgba(255,190,70,${al * k})`); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, R, R * K, 0, 0, 6.283); g.fill(); } g.restore(); }
-        this.shadowCar(st.x, st.z, st.h, this.img.car);
-        this.drawSprite('car', st.x, st.z, st.h);
+        this.shadowCar(st.x, st.z, st.h, this.carImg || this.img.car);
+        this.drawSprite('car', st.x, st.z, st.h, this.carImg || undefined);
         if (this.shield > 0 && (this.shield > 1.5 || Math.sin(performance.now() * 0.03) > 0)) { const R = CAR_R * 1.75 * S; g.save(); g.translate(this.px(st.x), this.py(st.z)); g.scale(1, K); const gr = g.createRadialGradient(0, 0, R * 0.4, 0, 0, R); gr.addColorStop(0, 'rgba(120,210,255,.08)'); gr.addColorStop(1, 'rgba(120,210,255,.45)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * (1 + Math.sin(performance.now() * 0.008) * 0.03), 0, 6.283); g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 0.14 * S; g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-R * 0.4, -R * 0.45, R * 0.18, R * 0.09, -0.7, 0, 6.283); g.fill(); g.restore(); }
       } else if (it.bot) {
         const b = it.bot; this.shadowCar(b.x, b.z, b.h, b.img); this.drawSprite('car', b.x, b.z, b.h, b.img);
+        if (COMBAT) { g.save(); g.translate(this.px(b.x), this.py(b.z)); g.scale(1, K);
+          if (b.out) { g.fillStyle = 'rgba(25,25,25,.5)'; g.beginPath(); g.arc(0, 0, CAR_R * 1.15 * S, 0, 6.283); g.fill(); const tt = performance.now() / 400; for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(70,70,70,' + (0.35 - i * 0.08) + ')'; g.beginPath(); g.arc(Math.sin(tt + i) * 0.5 * S, -(1.2 + ((tt * 1.3 + i * 0.7) % 2)) * S, (0.7 + i * 0.25) * S, 0, 6.283); g.fill(); } }
+          else { for (let i = 0; i < HP_MAX; i++) { g.fillStyle = i < b.hp ? '#ff4d6d' : 'rgba(0,0,0,.4)'; g.beginPath(); g.arc((i - 1) * 1.0 * S, -CAR_R * 1.7 * S, 0.34 * S, 0, 6.283); g.fill(); } }
+          g.restore(); }
         if (b.slow > 0) { g.save(); g.translate(this.px(b.x), this.py(b.z)); g.scale(1, K); g.fillStyle = 'rgba(255,110,200,.35)'; g.beginPath(); g.arc(0, 0, CAR_R * 1.3 * S, 0, 6.283); g.fill(); g.restore(); }
         if (b.freeze > 0) { g.save(); g.translate(this.px(b.x), this.py(b.z)); g.scale(1, K); g.fillStyle = 'rgba(150,225,255,.5)'; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 0.14 * S; g.beginPath(); g.arc(0, 0, CAR_R * 1.35 * S, 0, 6.283); g.fill(); g.stroke(); g.restore(); }
         if (b.spin > 0) { const tt = performance.now() / 150; g.fillStyle = '#ffe14d'; for (let i = 0; i < 3; i++) { const an = tt + i * 2.09; g.beginPath(); g.arc(this.px(b.x) + Math.cos(an) * 1.8 * S, this.py(b.z) - 2.2 * S + Math.sin(an) * 0.5 * S, 0.35 * S, 0, 6.283); g.fill(); } }
@@ -572,6 +623,8 @@ class Game {
       for (let i = 0; i < 22; i++) { const an = i / 22 * 6.283 + Math.sin(i * 12.9) * 0.2, f = (t * 2.4 + i * 0.37) % 1, r1 = (0.42 + f * 0.55) * Math.min(W, H), r2 = r1 + 0.16 * Math.min(W, H) * k; g.beginPath(); g.moveTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1 * 0.8); g.lineTo(cx + Math.cos(an) * r2, cy + Math.sin(an) * r2 * 0.8); g.stroke(); }
       g.restore(); }
     { const q = document.getElementById('queue'); if (q) { const sig = this.queue.join(',') + '|' + this.sel; if (sig !== this._qsig) { this._qsig = sig; q.innerHTML = ''; for (let n = 0; n < CONFIG.queueMax; n++) { const d = document.createElement('div'); d.className = 'slot' + (n === this.sel && this.queue[n] ? ' sel' : ''); if (this.queue[n]) { const im = new Image(); im.src = itemIcon(this.queue[n]); d.appendChild(im); } q.appendChild(d); } } }
+      { const tm = document.getElementById('timer'); if (tm && COMBAT) { const s = Math.ceil(this.timeLeft), t = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (tm.textContent !== t) tm.textContent = t; tm.style.display = 'block'; tm.classList.toggle('low', s <= 20); }
+      const hpEl = document.getElementById('hp'); if (hpEl && COMBAT) { const t = '\u2665'.repeat(Math.max(0, this.hp)) + '\u2661'.repeat(HP_MAX - Math.max(0, this.hp)); if (hpEl.textContent !== t + ' ' + this.pts + ' hits') hpEl.textContent = t + ' ' + this.pts + ' hits'; hpEl.style.display = 'block'; } }
       const sh = document.getElementById('shieldtag'); if (sh) { const t = this.shield > 0 ? 'Shield ' + this.shield.toFixed(0) + 's' : ''; if (sh.textContent !== t) sh.textContent = t; sh.style.display = t ? 'block' : 'none'; } }
     const fb = document.getElementById('firebtn'); if (fb) fb.style.opacity = this.queue.length ? 1 : 0.5;
     document.getElementById('speed').firstChild.nodeValue = Math.round(Math.hypot(st.vx, st.vz) * 3.6); const nb = document.getElementById('nitro'); if (nb) nb.style.width = (this.nitro * 100).toFixed(0) + '%';
@@ -587,6 +640,7 @@ class Game {
   }
   loop(now) {
     const raw = Math.max(0.0005, (now - this.last) / 1000); this.last = now; const dt = Math.min(0.1, raw), STEP = 1 / 120;
+    if (this.hold) { if (!this._hd) { this.draw(0.016); this._hd = true; } requestAnimationFrame(this.loop); return; }
     if (this.over) { requestAnimationFrame(this.loop); return; }
     if (this.quiz) { this.quizTick(raw); this.acc = 0; if (!this._qd) { this.draw(dt); this._qd = true; } requestAnimationFrame(this.loop); return; }
     this.acc += dt; let n = 0; if (!this.pp) this.snap();
@@ -616,6 +670,15 @@ loadAll().then((img) => {
       parent.postMessage({ type: 'car-arena:started', questions: pool.length }, location.origin);
     });
     parent.postMessage({ type: 'car-arena:ready' }, location.origin);
+  }
+  if (COMBAT) {
+    let pick = 0; try { const v = parseInt(localStorage.getItem('ca-color'), 10); if (v >= 0 && v < PALETTE.length) pick = v; } catch (e) { /* storage blocked */ }
+    const dots = document.getElementById('cardots'); dots.innerHTML = '';
+    const sel = (i) => { pick = i; game.setCar(i); [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i)); try { localStorage.setItem('ca-color', String(i)); } catch (e) { /* storage blocked */ } };
+    const css = ['#19c6c6', '#3a78f2', '#e63946', '#ff8c1a', '#ffd23f', '#9b59d6'];
+    PALETTE.forEach((p, i) => { const d = document.createElement('button'); d.className = 'cdot'; d.style.background = css[i]; d.setAttribute('aria-label', p.n); d.onclick = () => sel(i); dots.appendChild(d); });
+    sel(pick); document.getElementById('startcard').style.display = 'flex';
+    document.getElementById('startbtn').onclick = () => { document.getElementById('startcard').style.display = 'none'; game.hold = false; game.last = performance.now(); game.acc = 0; };
   }
   if (params.has('demo')) {
     const t0 = performance.now();
