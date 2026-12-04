@@ -273,7 +273,7 @@ class Game {
     let place = 0;
     if (COMBAT) { const order = this.standings(), ord = ['1st', '2nd', '3rd', '4th']; place = order.find((c) => c.me).place;
       document.getElementById('endrank').innerHTML = order.map((c, i) => '<div class="rk' + (c.me ? ' me' : '') + '"><b>' + ord[c.place - 1] + '</b><span>' + c.name + '</span><i>' + (c.pts + (c.pts === 1 ? ' hit' : ' hits')) + '</i></div>').join('');
-      document.getElementById('endttl').textContent = (this.timeUp ? 'Time is up! ' : '') + (place === 1 ? (order.filter((c) => c.place === 1).length > 1 ? 'Draw!' : 'You win!') : 'You finished ' + ord[place - 1]); }
+      document.getElementById('endttl').textContent = (this.timeUp ? 'Time is up! ' : '') + (place === 1 ? 'You win!' : 'You finished ' + ord[place - 1]); }
     el.style.display = 'flex';
     if (EMBED) parent.postMessage({ type: 'car-arena:end', correct: s.right, total: s.asked, place }, location.origin);   // the score goes to Play right away; Finish only moves on
     document.getElementById('endbtn').onclick = () => { document.getElementById('endbtn').disabled = true; parent.postMessage({ type: 'car-arena:finish', correct: s.right, total: s.asked, place }, location.origin); };
