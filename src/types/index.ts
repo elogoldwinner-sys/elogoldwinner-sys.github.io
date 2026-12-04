@@ -82,7 +82,8 @@ export type GameKey =
   | 'picture-match'
   | 'hangman'
   | 'treasure-hunt'
-  | 'critter-clash';
+  | 'critter-clash'
+  | 'car-arena';
 
 export interface GameResult {
   id: string;
