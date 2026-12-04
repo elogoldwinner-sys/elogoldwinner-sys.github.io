@@ -43,7 +43,6 @@ const ROUND_CHOICES: Partial<Record<GameKey, { def: number; options: number[] }>
   'word-builder': { def: 8, options: [5, 8, 12] },
   'memory-match': { def: 8, options: [4, 6, 8] },
   'picture-match': { def: 8, options: [4, 6, 8] },
-  'car-arena': { def: 10, options: [5, 10, 15, 20] },
 };
 
 function availableCount(gameKey: GameKey, items: ContentSet['items']): number {
