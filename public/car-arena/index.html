@@ -77,6 +77,15 @@
   #endbox { background: #fff; border-radius: 22px; padding: 22px 28px; text-align: center; font-family: system-ui, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
   #endttl { font-weight: 800; font-size: 20px; color: #4a2fc4; } #endscore { font-weight: 900; font-size: 46px; color: #1d1650; margin: 4px 0 0; } #endsub { color: #6a6a8a; font-size: 13px; margin-bottom: 14px; }
   #endbtn { background: #ff5d8f; color: #fff; border: 0; border-radius: 14px; font: 800 18px system-ui, sans-serif; padding: 12px 34px; min-height: 48px; }
+  #hp { display: none; position: fixed; left: 14px; top: 66px; z-index: 6; color: #ff4d6d; font: 800 22px system-ui, sans-serif; letter-spacing: 2px; text-shadow: 0 1px 3px rgba(0,0,0,.6); pointer-events: none; }
+  #startcard { display: none; position: fixed; inset: 0; z-index: 31; align-items: center; justify-content: center; background: rgba(20,10,60,.5); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+  #startbox { background: #fff; border-radius: 22px; padding: 20px 24px; text-align: center; font-family: system-ui, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.4); max-width: 92%; }
+  #starttl { font-weight: 800; font-size: 20px; color: #4a2fc4; margin-bottom: 14px; }
+  #cardots { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .cdot { width: 42px; height: 42px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #cfc9ee; } .cdot.on { box-shadow: 0 0 0 4px #4a2fc4; transform: scale(1.12); }
+  #startbtn { background: #ff5d8f; color: #fff; border: 0; border-radius: 14px; font: 800 18px system-ui, sans-serif; padding: 12px 40px; min-height: 48px; }
+  #endrank { margin-bottom: 8px; min-width: 200px; } .rk { display: flex; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 10px; font-size: 15px; color: #1d1650; } .rk b { width: 34px; text-align: left; } .rk span { flex: 1; text-align: left; font-weight: 700; } .rk i { font-style: normal; font-size: 12px; color: #8a86a8; } .rk.me { background: #ece7ff; }
+  #timer { display: none; position: fixed; left: 50%; top: 62px; transform: translateX(-50%); z-index: 6; background: rgba(30,20,90,.7); color: #fff; font: 800 16px system-ui, sans-serif; padding: 3px 12px; border-radius: 999px; pointer-events: none; } #timer.low { background: rgba(200,30,60,.85); }
 </style>
 </head>
 <body>
@@ -85,7 +94,9 @@
 <div id="nitrobar"><div id="nitro"></div></div>
 <div id="queue"></div><div id="shieldtag"></div><div id="toast"></div>
 <div id="quiz"><div id="qcard"><div id="qtop"><span>QUESTION</span><div id="qtrack"><div id="qbar"></div></div></div><div id="qtext" dir="auto"></div><div id="qopts"></div><div id="qmsg"></div></div></div>
-<div id="endcard"><div id="endbox"><div id="endttl">Round complete</div><div id="endscore"></div><div id="endsub">correct answers</div><button id="endbtn">Finish</button></div></div>
+<div id="hp"></div><div id="timer"></div>
+<div id="startcard"><div id="startbox"><div id="starttl">Choose your car</div><div id="cardots"></div><button id="startbtn">Start</button></div></div>
+<div id="endcard"><div id="endbox"><div id="endttl">Round complete</div><div id="endrank"></div><div id="endscore"></div><div id="endsub">correct answers</div><button id="endbtn">Finish</button></div></div>
 <div id="opts"><a id="mapbtn" href="#">Map</a><a id="quizbtn" href="#">Quiz</a><a id="obstbtn" href="#">Obstacles</a></div>
 <div id="banner"></div>
 <div id="fps"></div>
