@@ -21,6 +21,16 @@ export const GAME_DEFINITIONS: GameDefinition[] = [
     isCompatible: (items) => items.length >= 4,
   },
   {
+    key: 'car-arena',
+    name: 'Car Arena',
+    description: 'Drive around a candy arena, collect question orbs and answer to earn weapons and boosts. Solo, any set.',
+    icon: '🚗',
+    minItems: 4,
+    requiresImages: false,
+    // Questions are built from the terms: each one needs three other terms as wrong answers.
+    isCompatible: (items) => items.length >= 4 && new Set(items.map((i) => i.term.trim().toLowerCase())).size >= 4,
+  },
+  {
     key: 'treasure-hunt',
     name: 'Treasure Hunt',
     description: 'Pick a world (jungle, desert, Saudi landmarks or a crystal cave), follow clues to hidden places and unlock chests with answers.',
