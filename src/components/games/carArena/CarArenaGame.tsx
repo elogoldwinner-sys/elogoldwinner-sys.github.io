@@ -12,6 +12,7 @@ export function CarArenaGame({ items, allItems, maxQuestions, onFinish }: GamePr
   const finishRef = useRef(onFinish);
   finishRef.current = onFinish;
   const sent = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
   const [full, setFull] = useState(false);
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -26,14 +27,20 @@ export function CarArenaGame({ items, allItems, maxQuestions, onFinish }: GamePr
           { type: 'car-arena:init', items: strip(items), pool: strip(allItems ?? items), n: maxQuestions ?? items.length },
           window.location.origin,
         );
-      } else if (d.type === 'car-arena:finish' && !sent.current) {
-        sent.current = true;
-        const total = Number(d.total) || 0;
-        finishRef.current(total > 0 ? Math.round((100 * (Number(d.correct) || 0)) / total) : 0);
+      } else if ((d.type === 'car-arena:end' || d.type === 'car-arena:finish') && !sent.current) {
+        // 'end' = round over (score is final); 'finish' = player tapped Finish. Results open on Finish, or 12 s after the end card.
+        const go = () => {
+          if (sent.current) return;
+          sent.current = true;
+          const total = Number(d.total) || 0;
+          finishRef.current(total > 0 ? Math.round((100 * (Number(d.correct) || 0)) / total) : 0);
+        };
+        if (d.type === 'car-arena:finish') go();
+        else timer.current = window.setTimeout(go, 12000);
       }
     };
     window.addEventListener('message', onMsg);
-    return () => window.removeEventListener('message', onMsg);
+    return () => { window.removeEventListener('message', onMsg); window.clearTimeout(timer.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
