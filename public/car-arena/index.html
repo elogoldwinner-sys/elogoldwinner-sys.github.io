@@ -72,6 +72,7 @@
   #banner { position: fixed; left: 50%; bottom: 232px; transform: translateX(-50%); max-width: 84%; padding: 5px 10px; border-radius: 10px; background: rgba(30,20,90,.86); color: #fff; font: 600 11px/1.3 system-ui, sans-serif; text-align: center; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 10; }
   #toast { padding: 0; font-size: 22px; }
   .embed #opts, .embed #fsbtn { display: none !important; }
+  #finishbtn { display: none; } .embed #finishbtn { display: inline-block; background: #ff5d8f; color: #fff; border: 0; border-radius: 999px; font: 800 12px system-ui, sans-serif; padding: 6px 12px; }
   #endcard { display: none; position: fixed; inset: 0; z-index: 30; align-items: center; justify-content: center; background: rgba(20,10,60,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   #endbox { background: #fff; border-radius: 22px; padding: 22px 28px; text-align: center; font-family: system-ui, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
   #endttl { font-weight: 800; font-size: 20px; color: #4a2fc4; } #endscore { font-weight: 900; font-size: 46px; color: #1d1650; margin: 4px 0 0; } #endsub { color: #6a6a8a; font-size: 13px; margin-bottom: 14px; }
@@ -80,7 +81,7 @@
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="hud"><div class="pill" id="speed">0<small>km/h</small></div><div style="display:flex;gap:8px;align-items:center"><div class="pill">Car Arena</div><button id="fsbtn" title="Full screen" aria-label="Full screen">&#9974;</button><button id="reset">Reset</button></div></div>
+<div id="hud"><div class="pill" id="speed">0<small>km/h</small></div><div style="display:flex;gap:8px;align-items:center"><div class="pill">Car Arena</div><button id="fsbtn" title="Full screen" aria-label="Full screen">&#9974;</button><button id="finishbtn">Finish</button><button id="reset">Reset</button></div></div>
 <div id="nitrobar"><div id="nitro"></div></div>
 <div id="queue"></div><div id="shieldtag"></div><div id="toast"></div>
 <div id="quiz"><div id="qcard"><div id="qtop"><span>QUESTION</span><div id="qtrack"><div id="qbar"></div></div></div><div id="qtext" dir="auto"></div><div id="qopts"></div><div id="qmsg"></div></div></div>
