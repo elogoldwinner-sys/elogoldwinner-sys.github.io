@@ -611,7 +611,8 @@ loadAll().then((img) => {
     window.addEventListener('message', (ev) => {
       if (ev.source !== parent || ev.origin !== location.origin || !ev.data || ev.data.type !== 'car-arena:init') return;
       const pool = fromItems(ev.data.items, ev.data.title, ev.data.pool); game.questions.setPool(pool);
-      game.limit = Math.max(1, Math.min(50, parseInt(ev.data.n, 10) || 10));
+      game.limit = 0;   // no question count ends the round: it ends when the player taps Finish (later: when the last opponent or the player's car is out)
+      document.getElementById('finishbtn').onclick = () => { if (!game.over) game.endRound(); };
       parent.postMessage({ type: 'car-arena:started', questions: pool.length }, location.origin);
     });
     parent.postMessage({ type: 'car-arena:ready' }, location.origin);
