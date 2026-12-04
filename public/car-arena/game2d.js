@@ -47,7 +47,10 @@ function addProp(type, x, y, size, rot = 0) {
   else col([0, 0], [0, 0], 0.46 * o.w);   // everything else: one circle on the body (lollipop: head only, the stick is decoration)
 }
 const PADS = [];
-const MAP_ID = MAPS_USE[new URLSearchParams(location.search).get('map')] ? new URLSearchParams(location.search).get('map') : 'candy', MAP = MAPS_USE[MAP_ID];
+const QS = new URLSearchParams(location.search);
+let MAP_SAVED = ''; try { MAP_SAVED = localStorage.getItem('ca-map') || ''; } catch (e) { /* storage blocked */ }
+const MAP_IDS = Object.keys(MAPS_USE);
+const MAP_ID = MAPS_USE[QS.get('map')] ? QS.get('map') : (QS.get('embed') === '1' || QS.get('combat') === '1') ? (MAP_SAVED === 'random' ? MAP_IDS[Math.floor(Math.random() * MAP_IDS.length)] : MAPS_USE[MAP_SAVED] ? MAP_SAVED : 'candy') : 'candy', MAP = MAPS_USE[MAP_ID];
 const FULL_OBST = new URLSearchParams(location.search).get('obst') === 'full';
 if (!OLD && MAP.obstFile) Object.assign(OBST, (await import('./' + MAP.obstFile)).OBST_BERRY);   // map-specific obstacle art, downloaded only for that map
 for (const p of (FULL_OBST || !MAP.propsLite) ? MAP.props : MAP.propsLite) addProp(...p);
@@ -677,6 +680,10 @@ loadAll().then((img) => {
     const sel = (i) => { pick = i; game.setCar(i); [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i)); try { localStorage.setItem('ca-color', String(i)); } catch (e) { /* storage blocked */ } };
     const css = ['#19c6c6', '#3a78f2', '#e63946', '#ff8c1a', '#ffd23f', '#9b59d6'];
     PALETTE.forEach((p, i) => { const d = document.createElement('button'); d.className = 'cdot'; d.style.background = css[i]; d.setAttribute('aria-label', p.n); d.onclick = () => sel(i); dots.appendChild(d); });
+    const mrow = document.getElementById('mapdots'); mrow.innerHTML = '';
+    const mopts = [...MAP_IDS.map((id) => ({ id, n: id === 'candy' ? 'Candy' : 'Strawberry' })), { id: 'random', n: 'Random' }], cur = MAPS_USE[MAP_SAVED] || MAP_SAVED === 'random' ? MAP_SAVED : 'candy';
+    mopts.forEach((o) => { const b = document.createElement('button'); b.className = 'mchip m-' + o.id + (o.id === cur ? ' on' : ''); b.textContent = o.n;
+      b.onclick = () => { if (o.id === cur && o.id !== 'random') return; try { localStorage.setItem('ca-map', o.id); } catch (e) { /* storage blocked */ } location.reload(); }; mrow.appendChild(b); });
     sel(pick); document.getElementById('startcard').style.display = 'flex';
     document.getElementById('startbtn').onclick = () => { document.getElementById('startcard').style.display = 'none'; game.hold = false; game.last = performance.now(); game.acc = 0; };
   }
