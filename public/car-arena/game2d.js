@@ -1,12 +1,13 @@
 import { PLACEHOLDERS } from './placeholder-assets.js';
 import { OBST as OBST_OLD, CAR } from './props-asset.js';
 import { MAPS, MAPS_OLD } from './maps.js';
+const imp = async (p) => { let e; for (let i = 0; i < 3; i++) { try { return await import(i ? p + '?r=' + i + Date.now() : p); } catch (err) { e = err; await new Promise((r) => setTimeout(r, 600 * (i + 1))); } } throw e; };
 /* art set: new (default) or the previous art with ?art=old, for comparison. Only the chosen set is downloaded. */
 const OLD = new URLSearchParams(location.search).get('art') === 'old';
 const MAPS_USE = OLD ? MAPS_OLD : MAPS;
-let FLOOR = OLD ? (await import('./floor-asset.js')).FLOOR : (await import('./art-floor.js')).FLOOR;
-const OBST = OLD ? OBST_OLD : (await import('./art-obst.js')).OBST;
-const NEWART = OLD ? null : await import('./art-misc.js');
+let FLOOR = OLD ? (await import('./floor-asset.js')).FLOOR : (await imp('./art-floor.js')).FLOOR;
+const OBST = OLD ? OBST_OLD : (await imp('./art-obst.js')).OBST;
+const NEWART = OLD ? null : await imp('./art-misc.js');
 import { Questions, fromItems } from './questions.js';
 
 /* LingoBite Car Arena - 2.5D sprite prototype (solo).
@@ -52,12 +53,12 @@ let MAP_SAVED = ''; try { MAP_SAVED = localStorage.getItem('ca-map') || ''; } ca
 const MAP_IDS = Object.keys(MAPS_USE);
 const MAP_ID = MAPS_USE[QS.get('map')] ? QS.get('map') : (QS.get('embed') === '1' || QS.get('combat') === '1') ? (MAP_SAVED === 'random' ? MAP_IDS[Math.floor(Math.random() * MAP_IDS.length)] : MAPS_USE[MAP_SAVED] ? MAP_SAVED : 'candy') : 'candy', MAP = MAPS_USE[MAP_ID];
 const FULL_OBST = new URLSearchParams(location.search).get('obst') === 'full';
-if (!OLD && MAP.obstFile) Object.assign(OBST, (await import('./' + MAP.obstFile)).OBST_BERRY);   // map-specific obstacle art, downloaded only for that map
+if (!OLD && MAP.obstFile) Object.assign(OBST, (await imp('./' + MAP.obstFile)).OBST_BERRY);   // map-specific obstacle art, downloaded only for that map
 for (const p of (FULL_OBST || !MAP.propsLite) ? MAP.props : MAP.propsLite) addProp(...p);
 for (const [x, y] of MAP.pads) PADS.push({ x: W2(x), z: W2(y), t: 0 });
 const DEFAULT_LOOK = MAP.look;
 // A map can bring its own floor art (and its own measured wall box, in floor pixels). Only that map downloads it.
-if (!OLD && MAP.floorFile) { FLOOR = (await import('./' + MAP.floorFile)).FLOOR; }
+if (!OLD && MAP.floorFile) { FLOOR = (await imp('./' + MAP.floorFile)).FLOOR; }
 if (!OLD && MAP.wall) { const w = MAP.wall; Object.assign(WALL, { cx: W2(w.cx), cz: W2(w.cz), hx: w.hx * MPP, hz: w.hz * MPP, r: (w.r ?? 30) * MPP }); }
 const START_Z = 19.0;
 const ARENA = 46;             // half-size of the arena in metres (floor art covers 92 x 92 m)
@@ -135,6 +136,7 @@ async function loadAll() {
   for (const [key, a] of Object.entries(ASSETS)) {
     if (key === 'floor') { out.floor = await loadImg(FLOOR); used.floor = 'user art'; continue; }
     if (key === 'car') { out.car = await loadImg(CAR); used.car = 'user art'; continue; }
+    if (PLACEHOLDERS[key]) { out[key] = await loadImg(PLACEHOLDERS[key]); used[key] = 'placeholder'; continue; }
     try { out[key] = await loadImg(a.src + '?v=' + (params.get('v') || '1')); used[key] = 'file'; }
     catch { if (PLACEHOLDERS[key]) { out[key] = await loadImg(PLACEHOLDERS[key]); used[key] = 'placeholder'; } }
   }
@@ -662,6 +664,7 @@ class Game {
 
 let game;
 loadAll().then((img) => {
+  window.__caReady = true; const cl = document.getElementById('caload'); if (cl) cl.remove();
   game = new Game(document.getElementById('view'), img); window.__game = game; window.__keys = keys; window.__pads = PADS; window.__cols = COLS;
   if (EMBED) {
     document.documentElement.classList.add('embed');
