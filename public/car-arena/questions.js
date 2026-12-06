@@ -11,6 +11,8 @@ const norm = (s) => (s || '').toLowerCase().replace(/[^a-z\u0600-\u06ff' ]/g, ''
 const SUF = ['ing', 'ed', 'ly', 'tion', 'sion', 'ment', 'ness', 'ful', 'less', 'able', 'ous', 'ive', 'er', 'or', 'ist', 'y', 's'];
 const sufOf = (w) => SUF.find((x) => w.length > x.length + 2 && w.endsWith(x)) || '';
 const lcp = (a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; };
+/* "a ___" / "an ___" with a singular answer rules out plural-looking candidates (penguins) */
+const pluralBad = (clue, answer, cand) => /\b(a|an)\s*_+/.test(clue) && !norm(answer).endsWith('s') && norm(cand).endsWith('s') && !/(ss|us|is)$/.test(norm(cand));
 /* a candidate is rejected when it looks like the answer (same stem), is named in the clue or its hint, and is scored by
    word count, length and ending so the options look alike (a noun among nouns, a "-ing" among "-ing" words) */
 function pickWrong(item, terms) {
@@ -21,6 +23,7 @@ function pickWrong(item, terms) {
     if (n.split(' ').length !== aw) continue;
     if (clue.split(' ').includes(n) || clue.includes(' ' + n + ' ')) continue;                // named in the sentence or its hint
     if (lcp(a, n) >= 4 || (a.length > 4 && n.length > 4 && (a.includes(n) || n.includes(a)))) continue;   // same stem: tidy / untidy
+    if (/\b(a|an)\s*_+/.test(item.clue) && !a.endsWith('s') && n.endsWith('s') && !/(ss|us|is)$/.test(n)) continue;   // "a ___": no plural candidates (penguins)
     let s = 0; s -= Math.abs(a.length - n.length); const sa = sufOf(a), sn = sufOf(n), NOUNY = ['ist', 'or', 'er', 'tion', 'sion', 'ment', 'ness'];
     if (sa === sn) s += 3; else if (sa && sn) s -= 2; if (NOUNY.includes(sa) !== NOUNY.includes(sn)) s -= 3; if (a[0] === n[0]) s -= 1;
     scored.push([s + Math.random() * 1.5, t]);
@@ -37,7 +40,7 @@ export function fromSets(sets) {
     for (const i of its) {
       const given = (i.wrong || []).filter((w) => w && !AR.test(w));        // optional "wrong" answers on an item win when a set carries them
       const w = given.length >= 3 ? given.slice(0, 3) : pickWrong(i, terms); if (!w) continue;
-      out.push({ q: i.clue, a: i.term, w, set: st.title, blank: true });
+      out.push({ q: i.clue, a: i.term, w, set: st.title, blank: true, img: i.imageUrl || '' });
     }
   }
   return out;
@@ -53,8 +56,8 @@ export function fromItems(items, title, poolItems) {
     const blank = String(i.clue).includes('___');
     const given = [...new Set((i.wrong || []).map(String).filter((w) => w && w !== i.term))];
     let w = given.length >= 3 ? given.slice(0, 3) : pickWrong(i, terms);
-    if (!w) { const rest = terms.filter((t) => norm(t) !== norm(i.term)); if (rest.length < 3) continue; w = shuffle(rest).slice(0, 3); }
-    out.push({ q: String(i.clue), a: String(i.term), w, set: title || '', blank });
+    if (!w) { const rest = terms.filter((t) => norm(t) !== norm(i.term)); const gram = rest.filter((t) => !pluralBad(String(i.clue), String(i.term), t)); const src = gram.length >= 3 ? gram : rest; if (src.length < 3) continue; w = shuffle(src).slice(0, 3); }
+    out.push({ q: String(i.clue), a: String(i.term), w, set: title || '', blank, img: i.image || i.imageUrl || '' });
   }
   return out;
 }
@@ -73,6 +76,6 @@ export class Questions {
     if (!this.deck.length) this.deck = shuffle(this.pool.slice());
     const it = this.deck.pop(), cap = it.q.trimStart().startsWith('___');
     const a = it.blank === false ? it.a : fix(it.a, cap), opts = shuffle([a, ...it.w.map((x) => it.blank === false ? x : fix(x, cap))]);
-    return { q: it.q, opts, correct: opts.indexOf(a), set: it.set };
+    return { q: it.q, opts, correct: opts.indexOf(a), set: it.set, img: it.img || '' };
   }
 }
