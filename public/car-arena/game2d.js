@@ -260,6 +260,8 @@ class Game {
     if (this.quiz) return; const q = this.questions.next(); for (const k in keys) keys[k] = false;
     this.quiz = { ...q, pad, t: CONFIG.questionTimerSec, done: false, pick: -1 };
     const el = document.getElementById('quiz'); document.getElementById('qtext').textContent = q.q.replace('___', '_____');
+    const qi = document.getElementById('qimg');   // picture questions: show the set's image; a failed load keeps the text-only card
+    if (q.img) { qi.onerror = () => { qi.hidden = true; }; qi.src = q.img; qi.hidden = false; } else { qi.hidden = true; qi.removeAttribute('src'); }
     const box = document.getElementById('qopts'); box.innerHTML = '';
     q.opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'qopt'; b.dir = 'auto'; b.textContent = o; b.addEventListener('click', () => this.answer(i)); box.appendChild(b); });
     el.style.display = 'flex'; this.quizTick(0);
