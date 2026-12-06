@@ -59,6 +59,8 @@
   #qtop { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: #5b3fd6; font-weight: 900; font-size: 13px; letter-spacing: .3px; }
   #qtrack { flex: 1; height: 10px; border-radius: 6px; background: #e6e1fb; overflow: hidden; } #qbar { height: 100%; width: 100%; background: linear-gradient(90deg,#ffb020,#ff5ac8); transition: width .1s linear; }
   #qtext { font-size: 21px; font-weight: 800; color: #1d1650; line-height: 1.3; margin-bottom: 14px; }
+  #qimg { display: block; max-width: 100%; max-height: 30vh; margin: 0 auto 12px; border-radius: 12px; object-fit: contain; background: #fff; padding: 6px; box-sizing: border-box; }
+  #qimg[hidden] { display: none; }
   #qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .qopt { font: 800 18px system-ui, sans-serif; padding: 16px 8px; border-radius: 16px; border: 3px solid rgba(217,210,251,.95); background: rgba(250,248,255,.9); color: #2a1f78; min-height: 62px; touch-action: manipulation; }
   .qopt:active { transform: scale(.97); } .qopt.good { background: #6ee38f; border-color: #2fb560; color: #06361a; } .qopt.bad { background: #ffb4b4; border-color: #e45b5b; color: #5a0c0c; }
@@ -67,7 +69,7 @@
   @media (max-width: 520px) { #qtext { font-size: 19px; } .qopt { font-size: 17px; } }
   #fsbtn { border: 0; border-radius: 14px; padding: 6px 11px; font-size: 16px; font-weight: 800; background: rgba(255,255,255,.92); color: #2a1f78; touch-action: manipulation; }
   body.standalone #fsbtn { display: none; }
-  @media (max-height: 460px) { #quiz { padding-top: 8px; } #qcard { padding: 10px 12px 12px; } #qtop { margin-bottom: 6px; } #qtext { font-size: 16px; margin-bottom: 8px; } .qopt { min-height: 44px; padding: 8px 6px; font-size: 16px; border-width: 2px; } #qopts { gap: 8px; } #qmsg { margin-top: 8px; min-height: 20px; font-size: 15px; } }
+  @media (max-height: 460px) { #quiz { padding-top: 8px; } #qcard { padding: 10px 12px 12px; } #qtop { margin-bottom: 6px; } #qtext { font-size: 16px; margin-bottom: 8px; } #qimg { max-height: 26vh; margin-bottom: 8px; } .qopt { min-height: 44px; padding: 8px 6px; font-size: 16px; border-width: 2px; } #qopts { gap: 8px; } #qmsg { margin-top: 8px; min-height: 20px; font-size: 15px; } }
   #hud { align-items: flex-start; } #toast { box-sizing: border-box; padding: 0 130px 0 24px; font-size: 20px; }
   #banner { position: fixed; left: 50%; bottom: 232px; transform: translateX(-50%); max-width: 84%; padding: 5px 10px; border-radius: 10px; background: rgba(30,20,90,.86); color: #fff; font: 600 11px/1.3 system-ui, sans-serif; text-align: center; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 10; }
   #toast { padding: 0; font-size: 22px; }
@@ -98,7 +100,7 @@
 <div id="hud"><div class="pill" id="speed">0<small>km/h</small></div><div style="display:flex;gap:8px;align-items:center"><div class="pill">Car Arena</div><button id="fsbtn" title="Full screen" aria-label="Full screen">&#9974;</button><button id="finishbtn">Finish</button><button id="reset">Reset</button></div></div>
 <div id="nitrobar"><div id="nitro"></div></div>
 <div id="queue"></div><div id="shieldtag"></div><div id="toast"></div>
-<div id="quiz"><div id="qcard"><div id="qtop"><span>QUESTION</span><div id="qtrack"><div id="qbar"></div></div></div><div id="qtext" dir="auto"></div><div id="qopts"></div><div id="qmsg"></div></div></div>
+<div id="quiz"><div id="qcard"><div id="qtop"><span>QUESTION</span><div id="qtrack"><div id="qbar"></div></div></div><div id="qtext" dir="auto"></div><img id="qimg" alt="" hidden><div id="qopts"></div><div id="qmsg"></div></div></div>
 <div id="hp"></div><div id="timer"></div>
 <div id="startcard"><div id="startbox"><div id="starttl">Choose your car</div><div id="cardots"></div><div id="mapttl">Arena</div><div id="mapdots"></div><button id="startbtn">Start</button></div></div>
 <div id="endcard"><div id="endbox"><div id="endttl">Round complete</div><div id="endrank"></div><div id="endscore"></div><div id="endsub">correct answers</div><button id="endbtn">Finish</button></div></div>
