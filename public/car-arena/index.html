@@ -92,7 +92,7 @@
   #endrank { margin-bottom: 8px; min-width: 200px; } .rk { display: flex; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 10px; font-size: 15px; color: #1d1650; } .rk b { width: 34px; text-align: left; } .rk span { flex: 1; text-align: left; font-weight: 700; } .rk i { font-style: normal; font-size: 12px; color: #8a86a8; } .rk.me { background: #ece7ff; }
   #timer { display: none; position: fixed; left: 50%; top: 62px; transform: translateX(-50%); z-index: 6; background: rgba(30,20,90,.7); color: #fff; font: 800 16px system-ui, sans-serif; padding: 3px 12px; border-radius: 999px; pointer-events: none; } #timer.low { background: rgba(200,30,60,.85); }
 </style>
-</head>
+<link rel="modulepreload" href="./game2d.js"><link rel="modulepreload" href="./maps.js"><link rel="modulepreload" href="./placeholder-assets.js"><link rel="modulepreload" href="./props-asset.js"><link rel="modulepreload" href="./questions.js"><link rel="modulepreload" href="./art-floor.js"><link rel="modulepreload" href="./art-obst.js"><link rel="modulepreload" href="./art-misc.js"></head>
 <body>
 <canvas id="view"></canvas>
 <div id="hud"><div class="pill" id="speed">0<small>km/h</small></div><div style="display:flex;gap:8px;align-items:center"><div class="pill">Car Arena</div><button id="fsbtn" title="Full screen" aria-label="Full screen">&#9974;</button><button id="finishbtn">Finish</button><button id="reset">Reset</button></div></div>
@@ -109,6 +109,16 @@
 <div id="acts"><div class="btn act fire" id="firebtn" data-k="fire">&#9733;</div><div class="btn act bst" data-k="boost">&#9889;</div><div class="btn act drf" data-k="hand">&#8765;</div><div class="btn act rev" id="revbtn" data-k="rev">R</div></div>
 <div id="hint">Arrow keys or WASD: the car goes where you point &middot; Shift = boost &middot; F = fire item &middot; Q = reverse &middot; R = reset</div>
 
+<div id="caload" style="position:fixed;inset:0;z-index:99;background:#1b1446;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:700 18px system-ui,sans-serif;text-align:center;padding:24px"><div id="camsg">Loading Car Arena...</div><div id="caerr" style="font:500 13px system-ui,sans-serif;opacity:.8;max-width:90%;word-break:break-word"></div><button id="caretry" style="display:none;background:#ff5d8f;color:#fff;border:0;border-radius:14px;font:800 18px system-ui,sans-serif;padding:12px 32px;min-height:48px">Tap to retry</button></div>
+<script>
+(function () {
+  var shown = false;
+  function fail(why) { if (window.__caReady || shown) return; shown = true; var m = document.getElementById('camsg'), e = document.getElementById('caerr'), b = document.getElementById('caretry'); if (!m) return; m.textContent = 'Car Arena could not load'; e.textContent = String(why || '').slice(0, 200); b.style.display = 'block'; b.onclick = function () { var u = new URL(location.href); u.searchParams.set('r', Date.now()); location.href = u.toString(); }; }
+  window.addEventListener('error', function (ev) { var t = ev.target; fail(t && (t.src || t.href) ? 'file failed: ' + (t.src || t.href).split('/').pop() : ev.message); }, true);
+  window.addEventListener('unhandledrejection', function (ev) { fail(ev.reason && ev.reason.message || ev.reason); });
+  setTimeout(function () { fail('still loading after 25 s (slow connection?)'); }, 25000);
+})();
+</script>
 <script type="module" src="./game2d.js"></script>
 </body>
 </html>
