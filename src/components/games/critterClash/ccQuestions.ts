@@ -1,5 +1,8 @@
 import type { ContentItem } from '../../../types';
 import type { Question } from './ccGame';
+import { pictureOnly } from '../../../lib/pictureQuestions';
+import { isArabicText } from '../../../lib/arabicText';
+import { tr } from '../../../i18n/tr';
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 function shuffle<T>(arr: T[]): T[] {
@@ -20,7 +23,8 @@ function build(item: ContentItem, all: ContentItem[]): Question {
     seen.add(k); wrong.push(o.term.trim());
   }
   const options = shuffle([item.term.trim(), ...wrong]);
-  return { prompt: item.clue, passage: item.passage, audio: item.audio, options, correct: options.indexOf(item.term.trim()) };
+  const po = pictureOnly(item);
+  return { prompt: po ? (isArabicText(item.term) ? 'ما هذا؟' : tr('What is this?')) : item.clue, passage: item.passage, audio: item.audio, image: item.imageUrl, options, correct: options.indexOf(item.term.trim()) };
 }
 
 /** Endless supply: goes through the items in random order, then reshuffles. */

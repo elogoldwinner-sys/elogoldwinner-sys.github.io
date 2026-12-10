@@ -12,6 +12,7 @@ import type { ContentItem, ContentSet, SkillTemplate, Visibility } from '../type
 
 
 import { ListeningTracksPanel } from '../components/common/ListeningTracksPanel';
+import { ItemPicturesPanel } from '../components/common/ItemPicturesPanel';
 import { tr } from '../i18n/tr';
 export function EditContentPage() {
   const { setId } = useParams<{ setId: string }>();
@@ -133,6 +134,7 @@ export function EditContentPage() {
       )}
       <AiContentPanel focus={focus} grade={grade ?? undefined} skill={skill} title={title} onItemsChange={setAiItems} />
       <ListeningTracksPanel items={activeItems} onChange={setAiItems} />
+      <ItemPicturesPanel items={activeItems} onChange={setAiItems} />
 
       <details className="card-surface mt-4 p-4">
         <summary className="cursor-pointer text-sm font-semibold text-primary">{tr('Prefer a spreadsheet? Edit content offline')}</summary>

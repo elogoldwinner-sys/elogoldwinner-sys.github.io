@@ -8,6 +8,11 @@ const AR = /[\u0600-\u06ff]/;
 const fix = (s, cap) => cap ? s.charAt(0).toUpperCase() + s.slice(1) : s.charAt(0).toLowerCase() + s.slice(1);
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const norm = (s) => (s || '').toLowerCase().replace(/[^a-z\u0600-\u06ff' ]/g, '').trim();
+/* picture questions: a definition that names a thing ("a white powder...", "a room where...") means a concrete noun whose
+   picture alone can be the question; blank sentences and opposite/abstract definitions keep the text under the picture.
+   The item's own pictureOnly flag (set in Play) wins when present. */
+const picOnlyDefault = (i) => { const c = String(i.clue || '').trim().toLowerCase(); if (!c || c.includes('___') || /opposite of/.test(c)) return false; return /^(a|an|the)\s+\w/.test(c); };
+const picOnly = (i) => !!(i.image || i.imageUrl) && (i.pictureOnly != null ? !!i.pictureOnly : picOnlyDefault(i));
 const SUF = ['ing', 'ed', 'ly', 'tion', 'sion', 'ment', 'ness', 'ful', 'less', 'able', 'ous', 'ive', 'er', 'or', 'ist', 'y', 's'];
 const sufOf = (w) => SUF.find((x) => w.length > x.length + 2 && w.endsWith(x)) || '';
 const lcp = (a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; };
@@ -40,7 +45,7 @@ export function fromSets(sets) {
     for (const i of its) {
       const given = (i.wrong || []).filter((w) => w && !AR.test(w));        // optional "wrong" answers on an item win when a set carries them
       const w = given.length >= 3 ? given.slice(0, 3) : pickWrong(i, terms); if (!w) continue;
-      out.push({ q: i.clue, a: i.term, w, set: st.title, blank: true, img: i.imageUrl || '' });
+      out.push({ q: i.clue, a: i.term, w, set: st.title, blank: true, img: i.imageUrl || '', po: picOnly(i) });
     }
   }
   return out;
@@ -57,7 +62,7 @@ export function fromItems(items, title, poolItems) {
     const given = [...new Set((i.wrong || []).map(String).filter((w) => w && w !== i.term))];
     let w = given.length >= 3 ? given.slice(0, 3) : pickWrong(i, terms);
     if (!w) { const rest = terms.filter((t) => norm(t) !== norm(i.term)); const gram = rest.filter((t) => !pluralBad(String(i.clue), String(i.term), t)); const src = gram.length >= 3 ? gram : rest; if (src.length < 3) continue; w = shuffle(src).slice(0, 3); }
-    out.push({ q: String(i.clue), a: String(i.term), w, set: title || '', blank, img: i.image || i.imageUrl || '' });
+    out.push({ q: String(i.clue), a: String(i.term), w, set: title || '', blank, img: i.image || i.imageUrl || '', po: picOnly(i) });
   }
   return out;
 }
@@ -75,7 +80,9 @@ export class Questions {
   next() {
     if (!this.deck.length) this.deck = shuffle(this.pool.slice());
     const it = this.deck.pop(), cap = it.q.trimStart().startsWith('___');
-    const a = it.blank === false ? it.a : fix(it.a, cap), opts = shuffle([a, ...it.w.map((x) => it.blank === false ? x : fix(x, cap))]);
-    return { q: it.q, opts, correct: opts.indexOf(a), set: it.set, img: it.img || '' };
+    const pic = it.po && it.img;   // picture-only: the image is the question, a generic line replaces the text
+    const qq = pic ? (AR.test(String(it.a)) ? 'ما هذا؟' : 'What is this?') : it.q;
+    const a = (pic || it.blank === false) ? it.a : fix(it.a, cap), opts = shuffle([a, ...it.w.map((x) => (pic || it.blank === false) ? x : fix(x, cap))]);
+    return { q: qq, opts, correct: opts.indexOf(a), set: it.set, img: it.img || '' };
   }
 }

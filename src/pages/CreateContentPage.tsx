@@ -13,6 +13,7 @@ import type { ContentItem, ContentSet, SkillTemplate, Visibility } from '../type
 
 
 import { ListeningTracksPanel } from '../components/common/ListeningTracksPanel';
+import { ItemPicturesPanel } from '../components/common/ItemPicturesPanel';
 import { tr } from '../i18n/tr';
 export function CreateContentPage() {
   const { t } = useTranslation();
@@ -128,6 +129,7 @@ export function CreateContentPage() {
       )}
       <AiContentPanel focus={focus} grade={grade ?? undefined} skill={skill} title={title} onItemsChange={setAiItems} />
       <ListeningTracksPanel items={items} onChange={setAiItems} />
+      <ItemPicturesPanel items={items} onChange={setAiItems} />
 
       <details className="card-surface mt-4 p-4">
         <summary className="cursor-pointer text-sm font-semibold text-primary">
