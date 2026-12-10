@@ -288,6 +288,7 @@ export function CritterClashGame({ items, onFinish, multi }: GameProps & { multi
             <div className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-600">
               <span>{tr("{team}'s turn", { team: teamName })} · {multi && st?.shooter ? nameOf(st.shooter) : st?.animal}</span><span>⏱ {st?.timeLeft}</span>
             </div>
+            {q.image && <img src={q.image} alt="" className={`mx-auto mb-2 w-auto max-w-full rounded-xl bg-white object-contain ${big ? 'max-h-44' : 'max-h-32'}`} />}
             {q.passage && <p dir="auto" className="mb-1 text-sm text-slate-600">{q.passage}</p>}
             <div className="mb-2 flex items-start gap-2">
               <p dir="auto" className={`flex-1 font-semibold text-slate-900 ${big ? 'text-2xl' : 'text-base'}`}>{q.prompt}</p>
