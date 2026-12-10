@@ -24,7 +24,7 @@ const WATER_Y = MAP_H - 40;
 const STEP = 1 / 120; // fixed simulation step: every device replays a shot the same way
 
 export type Phase = 'wait' | 'question' | 'feedback' | 'move' | 'flight' | 'settle' | 'over';
-export interface Question { prompt: string; passage?: string; audio?: string; options: string[]; correct: number }
+export interface Question { prompt: string; passage?: string; audio?: string; image?: string; options: string[]; correct: number }
 export interface GameStatus {
   phase: Phase; team: 0 | 1; timeLeft: number; moveLeft: number; winner: 0 | 1 | null; canAct: boolean; hp: [number, number];
   question: Question | null; picked: number; fizzle: boolean; asked: number; correct: [number, number]; animal: string;
