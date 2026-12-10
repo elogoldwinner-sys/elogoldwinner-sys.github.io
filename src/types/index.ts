@@ -35,6 +35,8 @@ export interface ContentItem {
   term: string;            // the target word/phrase/answer
   clue: string;            // definition / sentence-with-blank / question / description
   imageUrl?: string;       // optional - required for Picture Match to be offered
+  /** Picture questions: when the item has an image, true = the picture alone is the question (no text); false = picture + text. Unset = automatic from the clue. */
+  pictureOnly?: boolean;
   /** Listening content: the short text that is read aloud (term = right answer, clue = the question about it). */
   audio?: string;
   /** A recorded voice file (uploaded by the teacher) for `audio`. Played instead of the device voice. */
