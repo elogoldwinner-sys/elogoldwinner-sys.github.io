@@ -104,6 +104,9 @@ export function LibraryPage() {
                   {setLabel(subj.subjects, set)}
                 </span>
                 {set.grade ? <span className="rounded-full bg-secondary/20 px-2 py-0.5 text-xs font-semibold text-primary">{tr('Grade')} {set.grade}</span> : null}
+                {set.items.filter((i) => i.imageUrl).length >= 4 && (
+                  <span className="rounded-full bg-secondary/20 px-2 py-0.5 text-xs font-semibold text-primary" title={tr('Picture questions')}>🖼️ {tr('Picture questions')}</span>
+                )}
                 <span className="kid-sc-plays text-xs text-muted-foreground">{set.playCount} plays</span>
               </div>
               <div className="kid-sc-body">
